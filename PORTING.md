@@ -4,27 +4,33 @@ This file is the live refinement contract, translation specification, and cold-s
 
 ---
 
-## 1. Upstream Sync State & Baseline Audit (`2f87c854fe..eb55343ae3`)
+## 1. Upstream Sync State & Sync Audit Log
 
 | Field | Value |
 |---|---|
 | Upstream repository | `cursor/plugins` (`pstack/`) |
 | Base audited commit | `2f87c854fe` (`0.15.43`) |
-| Current synced commit | `aa9d1dfec8` (`0.15.51`) |
+| Current synced commit | `aa9d1dfec8` (`0.15.51`, `HEAD` at `ecaecf2a4b` has no later `pstack/` commits) |
 | Downstream version | `3.6.0` (`plugin.json`) |
 
-### Baseline Measurements (Before Remediation)
+### Baseline Audit (`2f87c854fe..HEAD`, Before Remediation)
 
-- **Unmapped surface area:** `PORTING.md` did not exist (`100%` unmapped formally): `551` files / `68` logical units at `2f87c854fe`; `642` files / `69` logical units at `eb55343ae3`; `431` local tracked files (`12` direct unit paths, `57` unmapped upstream units).
-- **Untracked upstream delta (`2f87c854fe..eb55343ae3`, 7 commits):**
-  - `e58dd04360` (`0.15.44`) & `dd24b67072` (`0.15.45`): Gemini 4 Neon panel routing -> **dropped by design** (single-model inheritance).
+- **Unmapped surface area:** `PORTING.md` did not exist (`100%` unmapped formally): `551` files / `68` logical units at `2f87c854fe`; `643` files / `70` logical units at `ecaecf2a4b`; `431` local tracked files (`13` direct unit paths, `57` unmapped upstream units).
+- **Untracked upstream delta (`2f87c854fe..aa9d1dfec8`, 8 commits):**
+  - `e58dd04360` (`0.15.44`) & `dd24b67072` (`0.15.45`): Gemini 4 Neon panel routing -> **dropped by design**.
   - `0b46ec399d` (`0.15.46`): `/statechart` native Windows execution & `\r\n` TLC parsing -> synced (`3.5.0`).
   - `2dd5c0ccc5` (`0.15.47`) & `9e278fe4d4` (`0.15.48`): `/reframe` skill + candidate-problem disambiguation -> ported (`3.5.0`).
   - `4d5593ed7f` (`0.15.49`) & `eb55343ae3` (`0.15.50`): `/statechart` Lean 4 proof compilation & prose tightening -> synced (`3.5.0`).
-- **Baseline leaks & CI gaps found:**
-  1. `.cursor/skills/verify-*/` in `skills/maintain-verification-skill/SKILL.md:31` and `.cursor/skills/` in `skills/maintain-formal-verification-skill/SKILL.md:36` (fixed).
-  2. Stale TLA+-only wording in `skills/pstack/SKILL.md`, `skills/create-formal-verification-skill/SKILL.md`, and `README.md` (fixed).
-  3. `.github/workflows/ci.yml` previously missed `.cursor/` paths, Cursor tool names, upstream skill names, hardcoded model slugs, cross-vendor judge overrides, `alwaysApply`/`globs` frontmatter, non-swarm `invoke_subagent`/`run_workflow`/`subagent` leaks, `@cursor-skill/` package names, `rules/AGENTS.md` size/frontmatter rules, `plugin.json` field constraints, and upstream/local mapping completeness (now enforced by [`scripts/check-conformance.mjs`](scripts/check-conformance.mjs)).
+  - `aa9d1dfec8` (`0.15.51`): `/no-prose` skill, `eval.md` experimental controls, `/reframe` recipe -> replayed clean-room cold (`ebb6243`, `3.6.0`).
+- **Baseline leaks & CI gaps found & fixed:**
+  1. `.cursor/skills/verify-*/` in `skills/maintain-verification-skill/SKILL.md:31` and `.cursor/skills/` in `skills/maintain-formal-verification-skill/SKILL.md:36`.
+  2. Stale TLA+-only wording in `skills/pstack/SKILL.md`, `skills/create-formal-verification-skill/SKILL.md`, and `README.md`.
+  3. `.github/workflows/ci.yml` replaced inline regexes with [`scripts/check-conformance.mjs`](scripts/check-conformance.mjs) + fault-injection suite [`scripts/check-conformance.test.mjs`](scripts/check-conformance.test.mjs).
+
+### Sync Audit Log
+
+- **`2f87c854fe..eb55343ae3` (`0.15.43 -> 0.15.50`, downstream `3.5.0`):** Synced `0b46ec399d`, `2dd5c0ccc5`, `9e278fe4d4`, `4d5593ed7f`, `eb55343ae3`; dropped `e58dd04360`, `dd24b67072` (autonomous Gemini 4 Neon panel model overrides).
+- **`eb55343ae3..aa9d1dfec8` (`0.15.50 -> 0.15.51`, downstream `3.6.0`, clean-room cold replay `ebb6243`):** Ported `skills/no-prose/SKILL.md` (`dual` tier), folded `eval.md` deterministic-first / swapped-order / verbosity controls into `skills/crucible/SKILL.md` + `skills/no-prose/SKILL.md`, and recorded `dropped`/`superseded` delta on `.cursor-plugin/plugin.json`, `docs/guide/09-make-it-yours.md`, `skills/poteto-help/SKILL.md`, and `skills/poteto-help/references/recipes.md`. Six cold-replay friction points surfaced in `PORTING.md` were resolved in the integration commit.
 
 ---
 
@@ -153,17 +159,18 @@ Every adapted or new downstream file must satisfy all invariants checked by [`sc
    - `swarm-contract.md` MUST preserve `<appDataDir>/builtin/skills/native_swarm/SKILL.md`, `Embedded & Non-Swarm Contexts`, `(orchestrator-interop.md)`, and `swarm_pane` gating.
    - `skills/**/*.md` MUST NOT emit `invoke_subagent`, `run_workflow`, `subagent`, or `sub-agent` (except the explicit prohibition and factual clause inside `swarm-contract.md`).
    - Single-model policy MUST hold: no autonomous model slugs (`claude-opus-*`, `claude-fable-*`, `gemini-4-*`, `gpt-5*`, `inherit-parent`), no `action: "models"`, no `across model families`, `cross-family`, `another vendor`, `vendor other than`, `different model family`, or `cross-vendor`, and no redundant built-in mechanics instructions (`swarm_monitor`, `swarm_narrator`, `plan.json`, `open_board`).
-5. **Skill Tier Contracts:**
-   - `swarm` tier (`create-formal-verification-skill`, `create-verification-skill`, `crucible`, `interrogate`, `maintain-formal-verification-skill`, `maintain-verification-skill`, `pstack`, `understand`): links `swarm-contract.md` and executes via `swarm` workers.
-   - `dual` tier (`no-prose`, `statechart`, `typescript-best-practices`): links `swarm-contract.md` for broad App/CLI multi-agent work AND specifies inline execution without spawning a nested `swarm` when invoked in `/boost`, `/teamwork`, an IDE extension, an active worker, or a single-file/single-model task.
-   - `inline` tier (`bro`, `reframe`): contains the exact sentence `Never spawn swarm workers, write files, or edit the repository.` and never calls `swarm{action:`.
+5. **Skill Tier Contracts** (canonical tier assignment per skill lives in `manifest.skills` in Section 6):
+   - `swarm` tier: links `swarm-contract.md` and executes via `swarm` workers.
+   - `dual` tier: links `swarm-contract.md` for broad App/CLI multi-agent work AND specifies inline execution without spawning a nested `swarm` when invoked in `/boost`, `/teamwork`, an IDE extension, an active worker, or a single-file/single-model task.
+   - `inline` tier: contains the exact sentence `Never spawn swarm workers, write files, or edit the repository.` and never calls `swarm{action:`.
 6. **Layout & Links:** No legacy paths (`.antigravity-plugin`, `.cursor-plugin`, `.cursor`, `hooks.json`, `hooks`, `roles`, `agents`, `automations`, `docs`, `skills/verify-gen`, `skills/pstack/references/principles.md`); `scripts/` inside `skills/` is permitted ONLY at `skills/statechart/scripts`; executable bits preserved on `skills/statechart/scripts/statechart` and `scripts/check-conformance.mjs`; zero broken relative Markdown links.
 
 ### Cursor -> AGY Substitution Table
 
 | Upstream Cursor Construct | AGY / Native-Swarm Translation | Conformance Rule |
 |---|---|---|
-| `.cursor/skills/<x>/`, `~/.cursor/...`, `pstack-models.mdc` | `.agents/skills/<x>/`, `rules/AGENTS.md`, or omitted | `CURSOR_PATH_LEAK` |
+| `.cursor/skills/<x>/`, `.cursor/rules/**`, `~/.cursor/...`, `pstack-models.mdc` | `.agents/skills/<x>/`, `.agents/rules/**`, `rules/AGENTS.md`, or omitted | `CURSOR_PATH_LEAK` |
+| `CLAUDE.md`, `~/.claude/...` | Drop `~/.claude/` personal paths; keep `CLAUDE.md` only in user-repo audit lists alongside `AGENTS.md` and `rules/AGENTS.md` | `CURSOR_PATH_LEAK` |
 | `agent-transcripts/`, `~/.cursor/projects/*/` | `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` | `CURSOR_PATH_LEAK` |
 | `Task tool`, `Agent tool`, `generalPurpose`, `subagent_type`, `isolation: "worktree"` | `swarm{action: "add", workspace: "share" \| "inherit"}` | `CURSOR_TOOL_LEAK` |
 | `AskQuestion` | `ask_question` | `CURSOR_TOOL_LEAK` |
@@ -184,11 +191,15 @@ Follow Steps 0–4 sequentially whenever syncing `agy-pstack-next` to a newer up
 
 ### Step 0: Fetch Upstream Delta
 1. Read `upstream.lastPstackCommit` (`BASE_SHA`) from the JSON manifest in Section 6.
-2. Materialize or update a read-only sparse mirror of `cursor/plugins` (`pstack/`) in `mktemp -d` or `$SCRATCH/cursor-plugins`, and export `TARGET_SHA`:
+2. Materialize or update a read-only sparse mirror of `cursor/plugins` (`pstack/`) in `mktemp -d` or `$SCRATCH/cursor-plugins`, and resolve `TARGET_SHA`:
    ```bash
+   git clone --filter=blob:none --sparse https://github.com/cursor/plugins.git "$MIRROR"
+   git -C "$MIRROR" sparse-checkout set pstack
+   TARGET_SHA="$(git -C "$MIRROR" log -1 --format=%H -- pstack)"
    git -C "$MIRROR" log --oneline "${BASE_SHA}..${TARGET_SHA}" -- pstack/
    git -C "$MIRROR" diff --name-status "${BASE_SHA}..${TARGET_SHA}" -- pstack/
    ```
+   *(If `$MIRROR` already exists, `git -C "$MIRROR" fetch origin main && git -C "$MIRROR" checkout --detach FETCH_HEAD` first.)*
 3. Materialize a clean snapshot of `TARGET_SHA` (`git -C "$MIRROR" archive "$TARGET_SHA" pstack | tar -x -C "$SNAPSHOT_DIR"`).
 
 ### Step 1: Artifact Triage Decision Tree
@@ -196,12 +207,12 @@ Follow Steps 0–4 sequentially whenever syncing `agy-pstack-next` to a newer up
 Classify every changed or added upstream file under `pstack/` in order:
 
 1. **Matches an existing `upstreamUnits` prefix?**
-   - `dropped` or `superseded` -> Record commit audit only; do NOT copy or create downstream files unless a dropped unit is explicitly promoted by the user.
+   - `dropped` or `superseded` -> Record commit SHA and affected units in Section 1 **Sync Audit Log** only; do NOT copy or create downstream files unless a dropped unit is explicitly promoted by the user.
    - `verbatim` -> Queue exact file replacement in Step 2A.
    - `adapted` -> Queue translated update in Step 2B (applying Section 3 Substitution Table + skill tier contract).
    - `folded` -> Route into the exact `target` file listed in `upstreamUnits` in Step 2C:
      - `skills/principle-*` -> `rules/AGENTS.md` (matching `#1`–`#23`).
-     - `skills/poteto-mode/playbooks/eval.md` -> when referenced by a new ablation or eval skill, inline its blinding, swapped-order, verbosity-bias, transcript-audit, and deterministic-check controls using AGY native `swarm` and `transcript.jsonl` paths; when `eval.md` adds general blind-judging hygiene (e.g., swapped A/B order, verbosity check), also fold into `skills/crucible/SKILL.md` Phase 3 if absent.
+     - `skills/poteto-mode/playbooks/eval.md` -> when referenced by an ablation or eval skill, inline its full experimental-control set using AGY native `swarm` (`workspace: "share"`) and `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`: preregistration, negative-control tasks, baseline piloting for ceiling/floor effects, `k >= 2` replicate spread (noise-inconclusive call), blinding + zero meta-leakage, transcript adherence/contamination audit + intention-to-treat reporting, deterministic-first checks, single-scale blind `judge` (no `read_board{since: 0}`), swapped A/B passes (counting flips as ties), verbosity-bias checks, and blinded baseline-vs-variant pairs; when `eval.md` adds general blind-judging hygiene (e.g., deterministic-first, swapped A/B order, verbosity check), also fold into `skills/crucible/SKILL.md` Phase 3 if absent.
      - `skills/poteto-mode/playbooks/*` (non-eval), `skills/figure-it-out/`, `skills/poteto-mode/SKILL.md` -> `skills/pstack/SKILL.md`.
      - `skills/poteto-mode/worker.md` -> `skills/pstack/references/swarm-contract.md`.
      - `skills/architect/`, `skills/arena/` -> `skills/crucible/SKILL.md`.
@@ -227,8 +238,10 @@ Classify every changed or added upstream file under `pstack/` in order:
 
 ### Step 3: Update Metadata & Documentation
 1. Update `PORTING.md`:
-   - Section 1 (`Current synced commit` -> `TARGET_SHA` and upstream version).
-   - Section 2.1 Markdown table (every new/changed upstream unit).
+   - Intro link SHA and upstream version on line 3 (`https://github.com/cursor/plugins/tree/<TARGET_SHA>/pstack` (`<upstream-version>`)).
+   - Section 1 table (`Current synced commit` -> `<TARGET_SHA> (<upstream-version>)` and `Downstream version` -> `<new-plugin-version>`).
+   - Section 1 **Sync Audit Log** (one bullet summarizing `<BASE_SHA>..<TARGET_SHA>` synced/folded/dropped decisions).
+   - Section 2.1 table (every new/changed upstream unit).
    - Section 6 JSON manifest (`upstream.lastPstackCommit`, `upstream.headChecked`, `upstream.version`, `skills`, `upstreamUnits`).
 2. Update `README.md`:
    - Upstream link (`https://github.com/cursor/plugins/tree/<TARGET_SHA>/pstack` + upstream version).

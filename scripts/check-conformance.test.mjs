@@ -240,6 +240,26 @@ const faultCases = [
     inject: (root) =>
       mutateFile(root, "PORTING.md", (s) => s.replace("| `PORTING.md` |", "| `PORTING_DRIFT.md` |")),
   },
+  {
+    name: "28: PORTING.md Section 1 downstream version pin drift",
+    code: "PORTING_PIN_DRIFT",
+    inject: (root) =>
+      mutateFile(root, "PORTING.md", (s) => s.replace(/\| Downstream version \| `[^`]+`/, "| Downstream version | `0.0.0`")),
+  },
+  {
+    name: "29: SKILL.md description missing /agy-pstack-next:<skill> slash name",
+    code: "SKILL_FRONTMATTER",
+    inject: (root) =>
+      mutateFile(root, "skills/no-prose/SKILL.md", (s) => s.replace("/agy-pstack-next:no-prose", "/no-prose")),
+  },
+  {
+    name: "30: dual-tier skill missing inline-without-nested-swarm guard",
+    code: "SKILL_TIER_CONTRACT",
+    inject: (root) =>
+      mutateFile(root, "skills/no-prose/SKILL.md", (s) =>
+        s.replace("without spawning a nested `swarm`", "directly"),
+      ),
+  },
 ];
 
 for (const fc of faultCases) {

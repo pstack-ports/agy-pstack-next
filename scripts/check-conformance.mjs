@@ -211,6 +211,26 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     }
   }
 
+  // 1b. PORTING.md header pin + Section 1 table pin vs manifest & plugin.json
+  const expectedPinUrl = `https://github.com/cursor/plugins/tree/${manifest.upstream.lastPstackCommit}/pstack`;
+  const introLine = portingText.split(/\r?\n/)[2] ?? "";
+  if (!introLine.includes(expectedPinUrl) || !introLine.includes(`\`${manifest.upstream.version}\``)) {
+    push({
+      code: "PORTING_PIN_DRIFT",
+      file: "PORTING.md",
+      line: 3,
+      detail: `PORTING.md intro line must cite ${expectedPinUrl} and \`${manifest.upstream.version}\``,
+    });
+  }
+  const sec1Match = portingText.match(/## 1\. Upstream Sync State[\s\S]*?(?=\n### |\n---)/)?.[0] ?? "";
+  if (!sec1Match.includes(`\`${manifest.upstream.lastPstackCommit}\``) || !sec1Match.includes(`\`${manifest.upstream.version}\``)) {
+    push({
+      code: "PORTING_PIN_DRIFT",
+      file: "PORTING.md",
+      detail: `Section 1 table must cite \`${manifest.upstream.lastPstackCommit}\` and \`${manifest.upstream.version}\``,
+    });
+  }
+
   // 2. README pin & skills table parity
   const readmePath = join(root, "README.md");
   const readmeText = existsSync(readmePath) ? readFileSync(readmePath, "utf8") : "";
@@ -273,6 +293,13 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     push({ code: "PLUGIN_JSON_SCHEMA", file: "plugin.json", detail: `Invalid plugin.json: ${err.message}` });
   }
   if (pluginJson) {
+    if (!sec1Match.includes(`\`${pluginJson.version}\``)) {
+      push({
+        code: "PORTING_PIN_DRIFT",
+        file: "PORTING.md",
+        detail: `Section 1 table Downstream version must cite \`${pluginJson.version}\``,
+      });
+    }
     for (const k of Object.keys(pluginJson)) {
       if (!PLUGIN_JSON_ALLOWED_KEYS.has(k)) {
         push({ code: "PLUGIN_JSON_FIELD", file: "plugin.json", detail: `Unsupported top-level key "${k}"` });
@@ -354,8 +381,16 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     if (nameMatch !== dir) {
       push({ code: "SKILL_FRONTMATTER", file: relSkill, detail: `name "${nameMatch}" !== "${dir}"` });
     }
-    if (!fm.match(/^description:\s*(.+)$/m)?.[1]?.trim()) {
+    const descBlock = fm.match(/^description:\s*(?:>-?\s*\r?\n((?:\s+.*\r?\n?)+)|(.+))$/m);
+    const desc = (descBlock?.[1] ?? descBlock?.[2] ?? "").replace(/\s+/g, " ").trim();
+    if (!desc) {
       push({ code: "SKILL_FRONTMATTER", file: relSkill, detail: "Missing description" });
+    } else if (!desc.includes(`/agy-pstack-next:${dir}`) || !desc.includes(`/${dir}`)) {
+      push({
+        code: "SKILL_FRONTMATTER",
+        file: relSkill,
+        detail: `description must name /agy-pstack-next:${dir} and /${dir}`,
+      });
     }
     const badFm = fm.match(UNSUPPORTED_FM_KEYS);
     if (badFm) {
