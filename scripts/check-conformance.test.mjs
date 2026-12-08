@@ -205,9 +205,9 @@ const faultCases = [
     name: "23: unmapped upstream file",
     code: "UNMAPPED_UPSTREAM_FILE",
     needsUpstream: true,
-    inject: (root, tmp) => {
+    inject: (_root, tmp, upBase) => {
       const upCopy = path.join(tmp, "upstream");
-      cpSync(upstreamDir, upCopy, { recursive: true });
+      cpSync(upBase, upCopy, { recursive: true });
       mkdirSync(path.join(upCopy, "skills/unmapped-upstream"), { recursive: true });
       writeFileSync(path.join(upCopy, "skills/unmapped-upstream/SKILL.md"), "---\nname: unmapped-upstream\n---\n");
       return upCopy;
@@ -217,9 +217,9 @@ const faultCases = [
     name: "24: 1-byte verbatim drift in statechart/scripts/ir.ts",
     code: "VERBATIM_DRIFT",
     needsUpstream: true,
-    inject: (root) => {
+    inject: (root, _tmp, upBase) => {
       mutateFile(root, "skills/statechart/scripts/ir.ts", (s) => `${s}// drift\n`);
-      return upstreamDir;
+      return upBase;
     },
   },
   {
@@ -260,39 +260,88 @@ const faultCases = [
         s.replace("without spawning a nested `swarm`", "directly"),
       ),
   },
+  {
+    name: "31: stale deleted upstream file inside verbatim directory",
+    code: "VERBATIM_DRIFT",
+    needsUpstream: true,
+    inject: (root, _tmp, upBase) => {
+      writeFileSync(path.join(root, "skills/statechart/scripts/stale-deleted-upstream.ts"), "export {};\n");
+      return upBase;
+    },
+  },
+  {
+    name: "32: CI workflow tla2tools sha256 drift vs run.ts",
+    code: "CI_TOOLCHAIN_DRIFT",
+    inject: (root) =>
+      mutateFile(root, ".github/workflows/ci.yml", (s) =>
+        s.replace("936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88", "0".repeat(64)),
+      ),
+  },
+  {
+    name: "33: statechart/scripts/package.json devDependencies drift vs upstream",
+    code: "PACKAGE_JSON_DRIFT",
+    needsUpstream: true,
+    inject: (root, _tmp, upBase) => {
+      mutateFile(root, "skills/statechart/scripts/package.json", (s) =>
+        s.replace('"fast-check": "4.5.3"', '"fast-check": "4.0.0"'),
+      );
+      return upBase;
+    },
+  },
+  {
+    name: "34: PORTING.md Section 2.1 disposition mismatch vs Section 6 JSON",
+    code: "PORTING_TABLE_DRIFT",
+    inject: (root) =>
+      mutateFile(root, "PORTING.md", (s) =>
+        s.replace("| `skills/reframe/SKILL.md` | `adapted` |", "| `skills/reframe/SKILL.md` | `dropped` |"),
+      ),
+  },
+  {
+    name: "35: CLAUDE.md leaked outside allowed repo-audit skill",
+    code: "CURSOR_PATH_LEAK",
+    inject: (root) =>
+      mutateFile(root, "skills/pstack/SKILL.md", (s) => `${s}\nAlways update CLAUDE.md.\n`),
+  },
+  {
+    name: "36: dynamically banned dropped upstream skill leaked in skills/",
+    code: "UPSTREAM_SKILL_LEAK",
+    inject: (root) => {
+      mutateFile(root, "PORTING.md", (s) =>
+        s
+          .replace(
+            "| `skills/why/SKILL.md` | `folded` | `skills/understand/SKILL.md` |",
+            "| `skills/future-dropped/SKILL.md` | `dropped` | — | Dropped |\n| `skills/why/SKILL.md` | `folded` | `skills/understand/SKILL.md` |",
+          )
+          .replace(
+            '    "skills/why/SKILL.md":',
+            '    "skills/future-dropped/SKILL.md": { "disposition": "dropped", "target": null },\n    "skills/why/SKILL.md":',
+          ),
+      );
+      mutateFile(root, "skills/pstack/SKILL.md", (s) => `${s}\nDelegate to /future-dropped.\n`);
+    },
+  },
 ];
+
+function makeSynthUpstream(root, tmp) {
+  const upSynth = path.join(tmp, "upstream-synth");
+  mkdirSync(upSynth, { recursive: true });
+  cpSync(path.join(root, "skills/statechart/scripts"), path.join(upSynth, "skills/statechart/scripts"), { recursive: true });
+  mutateFile(upSynth, "skills/statechart/scripts/package.json", (s) =>
+    s.replace("@agy-pstack-next/statechart", "@cursor-skill/statechart"),
+  );
+  cpSync(path.join(root, "skills/statechart/references"), path.join(upSynth, "skills/statechart/references"), { recursive: true });
+  writeFileSync(path.join(upSynth, ".gitignore"), readFileSync(path.join(root, ".gitignore")));
+  writeFileSync(path.join(upSynth, "LICENSE"), readFileSync(path.join(root, "LICENSE")));
+  mkdirSync(path.join(upSynth, "assets"), { recursive: true });
+  cpSync(path.join(root, "assets/logo.png"), path.join(upSynth, "assets/logo.png"));
+  return upSynth;
+}
 
 for (const fc of faultCases) {
   test(`fault injection detects ${fc.name} -> ${fc.code}`, () => {
-    if (fc.needsUpstream && !upstreamDir) {
-      // Build minimal synthetic upstream tree matching manifest if UPSTREAM_PSTACK_DIR wasn't passed
-      withTempCopy((root, tmp) => {
-        const upSynth = path.join(tmp, "upstream-synth");
-        mkdirSync(upSynth, { recursive: true });
-        cpSync(path.join(root, "skills/statechart/scripts"), path.join(upSynth, "skills/statechart/scripts"), { recursive: true });
-        cpSync(path.join(root, "skills/statechart/references"), path.join(upSynth, "skills/statechart/references"), { recursive: true });
-        writeFileSync(path.join(upSynth, ".gitignore"), readFileSync(path.join(root, ".gitignore")));
-        writeFileSync(path.join(upSynth, "LICENSE"), readFileSync(path.join(root, "LICENSE")));
-        mkdirSync(path.join(upSynth, "assets"), { recursive: true });
-        cpSync(path.join(root, "assets/logo.png"), path.join(upSynth, "assets/logo.png"));
-        if (fc.code === "UNMAPPED_UPSTREAM_FILE") {
-          mkdirSync(path.join(upSynth, "skills/unmapped-upstream"), { recursive: true });
-          writeFileSync(path.join(upSynth, "skills/unmapped-upstream/SKILL.md"), "# unmapped\n");
-        } else {
-          mutateFile(root, "skills/statechart/scripts/ir.ts", (s) => `${s}// drift\n`);
-        }
-        const res = runConformance({ root, upstream: upSynth });
-        assert.equal(res.ok, false);
-        assert.ok(
-          res.violations.some((v) => v.code === fc.code),
-          `Expected ${fc.code}, got ${JSON.stringify(res.violations)}`,
-        );
-      });
-      return;
-    }
-
     withTempCopy((root, tmp) => {
-      const customUpstream = fc.inject(root, tmp);
+      const upBase = fc.needsUpstream ? upstreamDir || makeSynthUpstream(root, tmp) : null;
+      const customUpstream = fc.inject(root, tmp, upBase);
       const res = runConformance({
         root,
         upstream: typeof customUpstream === "string" ? customUpstream : null,

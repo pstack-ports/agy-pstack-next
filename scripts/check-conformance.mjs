@@ -35,6 +35,8 @@ const SWARM_OVERRIDE_PATTERNS = [
   { code: "SWARM_OVERRIDE_DRIFT", re: /\bcross-vendor\b/i },
 ];
 
+const CLAUDE_MD_ALLOWED_FILES = new Set(["skills/no-prose/SKILL.md"]);
+
 const LEAK_RULES = [
   { code: "CURSOR_PATH_LEAK", re: /~\/\.cursor\b/g },
   { code: "CURSOR_PATH_LEAK", re: /~\/\.claude\b/g },
@@ -49,14 +51,54 @@ const LEAK_RULES = [
     re: /\b(?:Task tool|Agent tool|generalPurpose|AskQuestion|SendMessage|TeamCreate|subagent_type)\b|isolation:\s*["']worktree["']/g,
   },
   {
-    code: "UPSTREAM_SKILL_LEAK",
-    re: /\/(?:poteto-mode|poteto-help|setup-pstack|arena|architect|automate-me|benchmark-checklist|blast-radius|figure-it-out|in-your-own-words|ketchup-video|ketchup|make-bot-ui|no-comments|recall|reflect|sharpen|show-me-your-work|unslop)\b|\b(?:poteto-mode|poteto-help|poteto-agent|comment-sicko|Comment Sicko|setup-pstack|principle-[a-z-]+)\b/g,
-  },
-  {
     code: "MODEL_SLUG_LEAK",
     re: /\b(?:claude-opus-[a-z0-9-]+|claude-fable-[a-z0-9-]+|gemini-4-[a-z0-9-]+|gpt-5[a-z0-9.-]*|inherit-parent)\b/g,
   },
 ];
+
+function buildUpstreamSkillLeakRe(manifest) {
+  const activeSkills = new Set(Object.keys(manifest.skills ?? {}));
+  const bannedSlashes = new Set();
+  for (const [unit, spec] of Object.entries(manifest.upstreamUnits ?? {})) {
+    const m = unit.match(/^skills\/([a-z0-9-]+)\//);
+    if (!m) continue;
+    const name = m[1];
+    if (name === "swarm" || activeSkills.has(name)) continue;
+    if (spec?.disposition !== "adapted" && spec?.disposition !== "verbatim") {
+      bannedSlashes.add(name);
+    }
+  }
+  const slashAlt = [...bannedSlashes].sort((a, b) => b.length - a.length).join("|");
+  const bareLegacy = "poteto-mode|poteto-help|poteto-agent|comment-sicko|Comment Sicko|setup-pstack|principle-[a-z-]+";
+  const pattern = slashAlt ? `\\/(?:${slashAlt})\\b|\\b(?:${bareLegacy})\\b` : `\\b(?:${bareLegacy})\\b`;
+  return new RegExp(pattern, "g");
+}
+
+function normalizeTarget(raw) {
+  if (raw === null || raw === undefined) return null;
+  if (Array.isArray(raw)) {
+    const clean = [...new Set(raw.map((s) => String(s).trim()).filter(Boolean))].sort();
+    return clean.length === 0 ? null : clean.length === 1 ? clean[0] : clean;
+  }
+  const s = String(raw).trim();
+  return s.length === 0 ? null : s;
+}
+
+function targetsEqual(a, b) {
+  return JSON.stringify(normalizeTarget(a)) === JSON.stringify(normalizeTarget(b));
+}
+
+function canonicalJson(val) {
+  if (Array.isArray(val)) return val.map(canonicalJson);
+  if (val && typeof val === "object") {
+    return Object.fromEntries(
+      Object.keys(val)
+        .sort()
+        .map((k) => [k, canonicalJson(val[k])]),
+    );
+  }
+  return val;
+}
 
 const NON_SWARM_DELEGATION_RE = /\b(?:invoke_subagent|run_workflow|subagent|sub-agent)\b/gi;
 
@@ -119,6 +161,26 @@ function parsePortingContract(root) {
   return { text, manifest };
 }
 
+function extractSection21Rows(portingText) {
+  const secMatch = portingText.match(/### 2\.1 Upstream Units\s+([\s\S]*?)(?:\n### |\n---)/);
+  if (!secMatch) return new Map();
+  const rows = new Map();
+  for (const line of secMatch[1].split(/\r?\n/)) {
+    const m = line.match(/^\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*([^|]+?)\s*\|/);
+    if (!m || m[1] === "Upstream Unit") continue;
+    const unit = m[1];
+    const disposition = m[2];
+    const targetCell = m[3].trim();
+    let target = null;
+    if (targetCell !== "—" && targetCell !== "-") {
+      const codeTargets = [...targetCell.matchAll(/`([^`]+)`/g)].map((x) => x[1]);
+      target = normalizeTarget(codeTargets.length > 0 ? codeTargets : targetCell);
+    }
+    rows.set(unit, { disposition, target });
+  }
+  return rows;
+}
+
 function extractTableSectionUnits(portingText, headingRegex, firstHeaderCell) {
   const secMatch = portingText.match(headingRegex);
   if (!secMatch) return new Set();
@@ -168,6 +230,9 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     !manifest ||
     manifest.schemaVersion !== 1 ||
     typeof manifest.upstream?.lastPstackCommit !== "string" ||
+    !/^[0-9a-f]{7,12}$/.test(manifest.upstream.lastPstackCommit) ||
+    typeof manifest.upstream?.headChecked !== "string" ||
+    !/^[0-9a-f]{7,12}$/.test(manifest.upstream.headChecked) ||
     typeof manifest.upstream?.version !== "string" ||
     !manifest.skills ||
     !manifest.upstreamUnits ||
@@ -176,20 +241,37 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     push({
       code: "MANIFEST_PARSE",
       file: "PORTING.md",
-      detail: "Manifest missing required schemaVersion/upstream/skills/upstreamUnits/localUnits fields",
+      detail: "Manifest missing required schemaVersion, 7-12 char upstream SHAs, version, skills, upstreamUnits, or localUnits",
     });
     return { ok: false, violations, stats: {} };
   }
 
-  // 1. PORTING.md table vs JSON parity
-  const tableUnits = extractTableSectionUnits(portingText, /### 2\.1 Upstream Units\s+([\s\S]*?)(?:\n### |\n---)/, "Upstream Unit");
+  // 1. PORTING.md table vs JSON parity (keys, dispositions, and targets)
+  const tableRows21 = extractSection21Rows(portingText);
   const manifestUnitKeys = new Set(Object.keys(manifest.upstreamUnits));
   for (const k of manifestUnitKeys) {
-    if (!tableUnits.has(k)) {
+    const row = tableRows21.get(k);
+    if (!row) {
       push({ code: "PORTING_TABLE_DRIFT", file: "PORTING.md", detail: `Manifest unit "${k}" missing from Section 2.1 table` });
+      continue;
+    }
+    const spec = manifest.upstreamUnits[k];
+    if (row.disposition !== spec.disposition) {
+      push({
+        code: "PORTING_TABLE_DRIFT",
+        file: "PORTING.md",
+        detail: `Section 2.1 disposition for "${k}" is "${row.disposition}", expected "${spec.disposition}"`,
+      });
+    }
+    if (!targetsEqual(row.target, spec.target)) {
+      push({
+        code: "PORTING_TABLE_DRIFT",
+        file: "PORTING.md",
+        detail: `Section 2.1 target for "${k}" (${JSON.stringify(row.target)}) !== manifest (${JSON.stringify(normalizeTarget(spec.target))})`,
+      });
     }
   }
-  for (const k of tableUnits) {
+  for (const k of tableRows21.keys()) {
     if (!manifestUnitKeys.has(k)) {
       push({ code: "PORTING_TABLE_DRIFT", file: "PORTING.md", detail: `Table unit "${k}" missing from JSON manifest` });
     }
@@ -223,11 +305,16 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     });
   }
   const sec1Match = portingText.match(/## 1\. Upstream Sync State[\s\S]*?(?=\n### |\n---)/)?.[0] ?? "";
-  if (!sec1Match.includes(`\`${manifest.upstream.lastPstackCommit}\``) || !sec1Match.includes(`\`${manifest.upstream.version}\``)) {
+  if (
+    !sec1Match.includes(`\`${manifest.upstream.lastPstackCommit}\``) ||
+    !sec1Match.includes(`\`${manifest.upstream.version}\``) ||
+    (manifest.upstream.headChecked !== manifest.upstream.lastPstackCommit &&
+      !sec1Match.includes(`\`${manifest.upstream.headChecked}\``))
+  ) {
     push({
       code: "PORTING_PIN_DRIFT",
       file: "PORTING.md",
-      detail: `Section 1 table must cite \`${manifest.upstream.lastPstackCommit}\` and \`${manifest.upstream.version}\``,
+      detail: `Section 1 table must cite \`${manifest.upstream.lastPstackCommit}\`, \`${manifest.upstream.headChecked}\`, and \`${manifest.upstream.version}\``,
     });
   }
 
@@ -467,6 +554,7 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
   }
 
   // 9. Leak & drift scans across plugin.json, README.md, rules/, skills/**/*.md, statechart/scripts/package.json
+  const upstreamSkillLeakRe = buildUpstreamSkillLeakRe(manifest);
   const scanTargets = [
     "plugin.json",
     "skills/statechart/scripts/package.json",
@@ -486,6 +574,14 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
           push({ code: rule.code, file: rel, line: idx + 1, detail: `Matched "${m[0]}"` });
         }
       }
+      upstreamSkillLeakRe.lastIndex = 0;
+      const upSkillHit = upstreamSkillLeakRe.exec(line);
+      if (upSkillHit) {
+        push({ code: "UPSTREAM_SKILL_LEAK", file: rel, line: idx + 1, detail: `Matched "${upSkillHit[0]}"` });
+      }
+      if (!CLAUDE_MD_ALLOWED_FILES.has(rel) && /\bCLAUDE\.md\b/.test(line)) {
+        push({ code: "CURSOR_PATH_LEAK", file: rel, line: idx + 1, detail: 'Matched "CLAUDE.md" outside allowed repo-audit skill' });
+      }
       for (const rule of SWARM_OVERRIDE_PATTERNS) {
         const m = line.match(rule.re);
         if (m) {
@@ -502,12 +598,46 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     });
   }
 
+  // 9b. CI workflow <-> statechart/scripts/run.ts toolchain parity
+  const runTsPath = join(root, "skills/statechart/scripts/run.ts");
+  const ciYmlPath = join(root, ".github/workflows/ci.yml");
+  if (existsSync(runTsPath) && existsSync(ciYmlPath)) {
+    const runTsText = readFileSync(runTsPath, "utf8");
+    const ciYmlText = readFileSync(ciYmlPath, "utf8");
+    const tlcRunMatch = runTsText.match(/tla2tools\.jar,checksum=sha256:([0-9a-f]{64})\]@([0-9.]+)/);
+    const javaRunMatch = runTsText.match(/JAVA_TOOL\s*=\s*"java@temurin-(\d+)"/);
+    const javaCiMatch = ciYmlText.match(/java-version:\s*"(\d+)"/);
+    const tlcVerCiMatch = ciYmlText.match(/tla2tools-([0-9.]+)\.jar/);
+    const tlcShaCiMatch = ciYmlText.match(/([0-9a-f]{64})\s+\$HOME\/\.cache\/tla2tools\/tla2tools-([0-9.]+)\.jar/);
+    if (!tlcRunMatch || !javaRunMatch || !javaCiMatch || !tlcVerCiMatch || !tlcShaCiMatch) {
+      push({
+        code: "CI_TOOLCHAIN_DRIFT",
+        file: ".github/workflows/ci.yml",
+        detail: "Could not parse Java/tla2tools pins across run.ts and .github/workflows/ci.yml",
+      });
+    } else {
+      if (javaRunMatch[1] !== javaCiMatch[1]) {
+        push({
+          code: "CI_TOOLCHAIN_DRIFT",
+          file: ".github/workflows/ci.yml",
+          detail: `CI java-version "${javaCiMatch[1]}" !== run.ts JAVA_TOOL temurin-${javaRunMatch[1]}`,
+        });
+      }
+      if (tlcRunMatch[2] !== tlcVerCiMatch[1] || tlcRunMatch[2] !== tlcShaCiMatch[2] || tlcRunMatch[1] !== tlcShaCiMatch[1]) {
+        push({
+          code: "CI_TOOLCHAIN_DRIFT",
+          file: ".github/workflows/ci.yml",
+          detail: `CI tla2tools (${tlcVerCiMatch[1]}, ${tlcShaCiMatch[1].slice(0, 12)}) !== run.ts (${tlcRunMatch[2]}, ${tlcRunMatch[1].slice(0, 12)})`,
+        });
+      }
+    }
+  }
+
   // 10. Local file coverage (100% of tracked/working files mapped)
   const localSet = new Set(manifest.localUnits);
   const adaptedOrVerbatimTargets = Object.values(manifest.upstreamUnits)
     .filter((v) => v.disposition === "adapted" || v.disposition === "verbatim")
-    .map((v) => v.target)
-    .filter(Boolean);
+    .flatMap((v) => (Array.isArray(v.target) ? v.target : v.target ? [v.target] : []));
 
   let unmappedLocal = 0;
   for (const rel of allLocalFiles) {
@@ -519,7 +649,7 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     }
   }
 
-  // 11. Upstream coverage + verbatim parity when --upstream is provided
+  // 11. Upstream coverage + bidirectional verbatim parity + package.json parity when --upstream is provided
   let upstreamCount = 0;
   let unmappedUpstream = 0;
   let verbatimCount = 0;
@@ -528,6 +658,7 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     const upFiles = walkFiles(upstream);
     upstreamCount = upFiles.length;
     const matchedCounts = new Map(Object.keys(manifest.upstreamUnits).map((k) => [k, 0]));
+    const expectedVerbatimDest = new Set();
     for (const rel of upFiles) {
       const key = longestPrefixRule(rel, manifest.upstreamUnits);
       if (!key) {
@@ -540,6 +671,7 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
       if (spec.disposition === "verbatim") {
         verbatimCount++;
         const destRel = key.endsWith("/") ? `${spec.target}${rel.slice(key.length)}` : spec.target;
+        expectedVerbatimDest.add(destRel);
         const upAbs = join(upstream, rel);
         const loAbs = join(root, destRel);
         if (!existsSync(loAbs)) {
@@ -559,6 +691,49 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
             push({ code: "VERBATIM_DRIFT", file: destRel, detail: `Executable bit mismatch vs upstream "${rel}"` });
           }
         }
+      }
+    }
+    // Reverse deletion check: fail if a local file under a verbatim directory no longer exists upstream
+    for (const rel of allLocalFiles) {
+      if (localSet.has(rel)) continue;
+      const key = longestPrefixRule(rel, manifest.upstreamUnits);
+      if (!key) continue;
+      const spec = manifest.upstreamUnits[key];
+      if (spec?.disposition === "verbatim" && !expectedVerbatimDest.has(rel)) {
+        verbatimDrift++;
+        push({
+          code: "VERBATIM_DRIFT",
+          file: rel,
+          detail: `Stale local file inside verbatim unit "${key}" no longer exists upstream`,
+        });
+      }
+    }
+    // package.json parity modulo name
+    const pkgRel = "skills/statechart/scripts/package.json";
+    const upPkgPath = join(upstream, pkgRel);
+    const loPkgPath = join(root, pkgRel);
+    if (existsSync(upPkgPath) && existsSync(loPkgPath)) {
+      try {
+        const upPkg = JSON.parse(readFileSync(upPkgPath, "utf8"));
+        const loPkg = JSON.parse(readFileSync(loPkgPath, "utf8"));
+        if (loPkg.name !== "@agy-pstack-next/statechart") {
+          push({
+            code: "PACKAGE_JSON_DRIFT",
+            file: pkgRel,
+            detail: `Expected name "@agy-pstack-next/statechart", got "${loPkg.name}"`,
+          });
+        } else {
+          const expectedPkg = canonicalJson({ ...upPkg, name: "@agy-pstack-next/statechart" });
+          if (JSON.stringify(expectedPkg) !== JSON.stringify(canonicalJson(loPkg))) {
+            push({
+              code: "PACKAGE_JSON_DRIFT",
+              file: pkgRel,
+              detail: `${pkgRel} drifted from upstream (only "name" may differ)`,
+            });
+          }
+        }
+      } catch (err) {
+        push({ code: "PACKAGE_JSON_DRIFT", file: pkgRel, detail: `Invalid JSON: ${err.message}` });
       }
     }
     for (const [k, count] of matchedCounts) {

@@ -15,7 +15,7 @@ This file is the live refinement contract, translation specification, and cold-s
 
 ### Baseline Audit (`2f87c854fe..HEAD`, Before Remediation)
 
-- **Unmapped surface area:** `PORTING.md` did not exist (`100%` unmapped formally): `551` files / `68` logical units at `2f87c854fe`; `643` files / `70` logical units at `ecaecf2a4b`; `431` local tracked files (`13` direct unit paths, `57` unmapped upstream units).
+- **Unmapped surface area:** `PORTING.md` did not exist (`100%` unmapped formally): `551` files / `68` logical units at `2f87c854fe`; `643` files / `70` top-level logical units (mapped across `82` unit rules in Section 2.1) at `ecaecf2a4b`; `431` local tracked files (`13` direct unit paths, `57` unmapped upstream units).
 - **Untracked upstream delta (`2f87c854fe..aa9d1dfec8`, 8 commits):**
   - `e58dd04360` (`0.15.44`) & `dd24b67072` (`0.15.45`): Gemini 4 Neon panel routing -> **dropped by design**.
   - `0b46ec399d` (`0.15.46`): `/statechart` native Windows execution & `\r\n` TLC parsing -> synced (`3.5.0`).
@@ -83,7 +83,7 @@ Dispositions:
 | `skills/poteto-help/references/` | `superseded` | `README.md` | Recipes and prompting guides omitted alongside `poteto-help`. |
 | `skills/poteto-mode/SKILL.md` | `folded` | `skills/pstack/SKILL.md` | Routing, verification gates, and single-model policy folded into `/pstack` + `rules/AGENTS.md`. |
 | `skills/poteto-mode/worker.md` | `folded` | `skills/pstack/references/swarm-contract.md` | Worker brief & PR hygiene distilled into `swarm-contract.md` Brief Contract and `/pstack` `ship` shape. |
-| `skills/poteto-mode/playbooks/eval.md` | `folded` | `skills/crucible/SKILL.md` | Blind grading & sanitized labels folded into `/crucible` blind `judge`; pairwise swap/ablation controls route into `/crucible` or ablation skills when needed. |
+| `skills/poteto-mode/playbooks/eval.md` | `folded` | `skills/crucible/SKILL.md`, `skills/no-prose/SKILL.md` | Blind grading & sanitized labels folded into `/crucible` blind `judge`; full experimental controls inlined into `/no-prose` Step 3 and future ablation skills. |
 | `skills/poteto-mode/playbooks/` | `folded` | `skills/pstack/SKILL.md` | Remaining 21 task/workflow playbooks distilled into `/pstack`'s 5 shapes, `swarm-contract.md`, and `orchestrator-interop.md`. |
 | `skills/poteto-mode/references/` | `dropped` | — | Cursor Bugbot triage (`bugbot-triage.md`) is Cursor-specific. |
 | `skills/poteto-mode/scripts/` | `dropped` | — | `bootstrap.ts`, `watch-pr`, and `worktree-audit.sh` omitted under zero-script coordinator architecture (`gh` + `git` directly). |
@@ -191,16 +191,28 @@ Follow Steps 0–4 sequentially whenever syncing `agy-pstack-next` to a newer up
 
 ### Step 0: Fetch Upstream Delta
 1. Read `upstream.lastPstackCommit` (`BASE_SHA`) from the JSON manifest in Section 6.
-2. Materialize or update a read-only sparse mirror of `cursor/plugins` (`pstack/`) in `mktemp -d` or `$SCRATCH/cursor-plugins`, and resolve `TARGET_SHA`:
+2. Materialize or update a read-only sparse mirror of `cursor/plugins` (`pstack/`), and resolve `TARGET_SHA` (10-char short SHA of the latest commit touching `pstack/`) plus `HEAD_SHA` (10-char short SHA of `origin/main` for `upstream.headChecked`):
    ```bash
-   git clone --filter=blob:none --sparse https://github.com/cursor/plugins.git "$MIRROR"
-   git -C "$MIRROR" sparse-checkout set pstack
-   TARGET_SHA="$(git -C "$MIRROR" log -1 --format=%H -- pstack)"
+   SCRATCH_DIR="$(mktemp -d "${TMPDIR:-/tmp}/pstack-sync-XXXXXX")"
+   MIRROR="$SCRATCH_DIR/cursor-plugins"
+   SNAPSHOT_DIR="$SCRATCH_DIR/upstream"
+   BASE_SHA="$(node --input-type=module -e 'import { readFileSync } from "node:fs"; const m = readFileSync("PORTING.md", "utf8").match(/<!--\s*porting-manifest:start\s*-->\s*```json\s*([\s\S]*?)\s*```\s*<!--\s*porting-manifest:end\s*-->/); console.log(JSON.parse(m[1]).upstream.lastPstackCommit);')"
+   if [ -d "$MIRROR/.git" ]; then
+     git -C "$MIRROR" fetch origin main && git -C "$MIRROR" checkout --detach FETCH_HEAD
+   else
+     git clone --filter=blob:none --sparse https://github.com/cursor/plugins.git "$MIRROR"
+     git -C "$MIRROR" sparse-checkout set pstack
+   fi
+   TARGET_SHA="$(git -C "$MIRROR" log -1 --abbrev=10 --format=%h -- pstack)"
+   HEAD_SHA="$(git -C "$MIRROR" rev-parse --short=10 HEAD)"
    git -C "$MIRROR" log --oneline "${BASE_SHA}..${TARGET_SHA}" -- pstack/
    git -C "$MIRROR" diff --name-status "${BASE_SHA}..${TARGET_SHA}" -- pstack/
    ```
-   *(If `$MIRROR` already exists, `git -C "$MIRROR" fetch origin main && git -C "$MIRROR" checkout --detach FETCH_HEAD` first.)*
-3. Materialize a clean snapshot of `TARGET_SHA` (`git -C "$MIRROR" archive "$TARGET_SHA" pstack | tar -x -C "$SNAPSHOT_DIR"`).
+3. Materialize a clean snapshot of `TARGET_SHA`:
+   ```bash
+   mkdir -p "$SNAPSHOT_DIR"
+   git -C "$MIRROR" archive "$TARGET_SHA" pstack | tar -x -C "$SNAPSHOT_DIR"
+   ```
 
 ### Step 1: Artifact Triage Decision Tree
 
@@ -208,11 +220,11 @@ Classify every changed or added upstream file under `pstack/` in order:
 
 1. **Matches an existing `upstreamUnits` prefix?**
    - `dropped` or `superseded` -> Record commit SHA and affected units in Section 1 **Sync Audit Log** only; do NOT copy or create downstream files unless a dropped unit is explicitly promoted by the user.
-   - `verbatim` -> Queue exact file replacement in Step 2A.
+   - `verbatim` -> Queue exact file replacement (including upstream deletions) in Step 2A.
    - `adapted` -> Queue translated update in Step 2B (applying Section 3 Substitution Table + skill tier contract).
-   - `folded` -> Route into the exact `target` file listed in `upstreamUnits` in Step 2C:
+   - `folded` -> Route into the exact `target` file(s) listed in `upstreamUnits` in Step 2C:
      - `skills/principle-*` -> `rules/AGENTS.md` (matching `#1`–`#23`).
-     - `skills/poteto-mode/playbooks/eval.md` -> when referenced by an ablation or eval skill, inline its full experimental-control set using AGY native `swarm` (`workspace: "share"`) and `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`: preregistration, negative-control tasks, baseline piloting for ceiling/floor effects, `k >= 2` replicate spread (noise-inconclusive call), blinding + zero meta-leakage, transcript adherence/contamination audit + intention-to-treat reporting, deterministic-first checks, single-scale blind `judge` (no `read_board{since: 0}`), swapped A/B passes (counting flips as ties), verbosity-bias checks, and blinded baseline-vs-variant pairs; when `eval.md` adds general blind-judging hygiene (e.g., deterministic-first, swapped A/B order, verbosity check), also fold into `skills/crucible/SKILL.md` Phase 3 if absent.
+     - `skills/poteto-mode/playbooks/eval.md` -> inline its full experimental-control set into `skills/no-prose/SKILL.md` (Step 3) and any future ablation/eval skill using AGY native `swarm` (`workspace: "share"`) and `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (preregistration, negative-control tasks, baseline piloting for ceiling/floor effects, `k >= 2` replicate spread / noise-inconclusive call, blinding + zero meta-leakage, transcript adherence/contamination audit + intention-to-treat reporting, deterministic-first checks, single-scale blind `judge` without `read_board{since: 0}`, swapped A/B passes counting flips as ties, verbosity-bias checks, and blinded baseline-vs-variant pairs); also fold general blind-judging hygiene (deterministic-first, swapped A/B order, verbosity check) into `skills/crucible/SKILL.md` Phase 3 if absent.
      - `skills/poteto-mode/playbooks/*` (non-eval), `skills/figure-it-out/`, `skills/poteto-mode/SKILL.md` -> `skills/pstack/SKILL.md`.
      - `skills/poteto-mode/worker.md` -> `skills/pstack/references/swarm-contract.md`.
      - `skills/architect/`, `skills/arena/` -> `skills/crucible/SKILL.md`.
@@ -223,33 +235,33 @@ Classify every changed or added upstream file under `pstack/` in order:
    - **Escalation Trigger (STOP & escalate):** Only stop if the upstream artifact introduces a genuinely new Antigravity plugin component type (`hooks.json`, `mcp_config.json`, `agents/*.md`, sidecar), adds runtime scripts outside `skills/statechart/scripts/`, or conflicts with built-in `native_swarm` invariants.
    - **If under `docs/`, `automations/`, `agents/`, `skills/poteto-help/`, or Cursor-specific config (`setup-pstack`, `recall`, `reflect`, `make-bot-ui`, `ketchup*`, `automate-me`, `sharpen`, `in-your-own-words`, `show-me-your-work`):** classify `dropped` (or `superseded`).
    - **If a new `skills/principle-*`:** classify `folded` -> `rules/AGENTS.md`.
+   - **If a new `references/<file>.md` (or directory) inside an existing non-`statechart` adapted skill (`skills/<adapted-skill>/references/...`):** classify `adapted` if it contains Cursor, principle, tool, or model references (apply Section 3 Substitution Table), or `verbatim` if it is a pure domain reference, and register the new unit in Section 2.1 + Section 6.
    - **If a new standalone user-invocable engineering skill (`skills/<name>/SKILL.md`):** classify `adapted` and assign its tier:
      - `inline`: pure conversational / analysis / prompt-rewrite skill with no repo edits and no multi-worker execution (must contain `Never spawn swarm workers, write files, or edit the repository.`).
      - `dual`: rule/audit/compiler skill usable both inline on one file or embedded in `/boost`/`/teamwork`, and via `swarm` for repo-wide or multi-arm execution (links `swarm-contract.md`, explicitly supports inline single-unit execution without nested `swarm`, and maps any multi-replicate ablation/eval loop to built-in `swarm` `share` worktrees).
      - `swarm`: multi-worker orchestration skill always coordinating scouts/authors/verifiers via built-in `swarm` (links `swarm-contract.md`).
    - **If new support data under `skills/statechart/scripts/` or `skills/statechart/references/`:** classify `verbatim` (already covered by `skills/statechart/scripts/`).
-3. **Deleted upstream path:** If removed upstream and its `upstreamUnits` key is now empty, delete obsolete downstream files (or archive/drop the `upstreamUnits` entry so `STALE_UPSTREAM_UNIT` stays clean).
+3. **Deleted upstream path:** If removed upstream inside a `verbatim` directory, delete the stale local file (enforced by `VERBATIM_DRIFT`); if an entire `upstreamUnits` key is now empty, delete obsolete downstream files and remove the stale `upstreamUnits` entry so `STALE_UPSTREAM_UNIT` stays clean.
 
 ### Step 2: Apply Per-Class Transforms
-- **2A (`verbatim`):** Copy directly from `$SNAPSHOT_DIR/pstack/...` (preserving `skills/statechart/scripts/package.json` `"name": "@agy-pstack-next/statechart"`, keeping `chmod +x skills/statechart/scripts/statechart`, and removing upstream files deleted since `BASE_SHA`).
+- **2A (`verbatim` & `package.json`):** Sync directories with deletion parity from `$SNAPSHOT_DIR/pstack/...` (e.g. `rsync -a --delete --exclude node_modules --exclude package.json` for `skills/statechart/scripts/`). Sync `skills/statechart/scripts/package.json` from upstream keeping all fields (`scripts`, `devDependencies`, `type`, `private`) identical and overriding only `"name": "@agy-pstack-next/statechart"` (enforced by `PACKAGE_JSON_DRIFT`). Keep `chmod +x skills/statechart/scripts/statechart`. If `skills/statechart/scripts/run.ts` changes `TLC_TOOL` (`tla2tools` version/sha256) or `JAVA_TOOL` (`java@temurin-<major>`), update `.github/workflows/ci.yml` to match (enforced by `CI_TOOLCHAIN_DRIFT`).
 - **2B (`adapted`):** Rewrite markdown/JSON applying every rule in Section 3 and the Substitution Table. Verify zero Cursor paths, Cursor tool names, model slugs, cross-vendor judging overrides, `disable-model-invocation`/`paths` frontmatter, or `invoke_subagent`/`run_workflow`/`subagent` leaks.
-- **2C (`folded`):** Update the canonical downstream target cleanly without duplicating existing prose (`rules/AGENTS.md` stays `<= 24,000` bytes).
+- **2C (`folded`):** Update the canonical downstream target(s) cleanly without duplicating existing prose (`rules/AGENTS.md` stays `<= 24,000` bytes).
 - **2D (`dropped` / `superseded`):** Update only `PORTING.md` tables and Section 6 manifest if a new upstream path appeared.
 
 ### Step 3: Update Metadata & Documentation
 1. Update `PORTING.md`:
    - Intro link SHA and upstream version on line 3 (`https://github.com/cursor/plugins/tree/<TARGET_SHA>/pstack` (`<upstream-version>`)).
-   - Section 1 table (`Current synced commit` -> `<TARGET_SHA> (<upstream-version>)` and `Downstream version` -> `<new-plugin-version>`).
+   - Section 1 table (`Current synced commit` -> `<TARGET_SHA>` (`<upstream-version>`, noting `HEAD at <HEAD_SHA>` when `HEAD_SHA != TARGET_SHA`) and `Downstream version` -> `<new-plugin-version>`).
    - Section 1 **Sync Audit Log** (one bullet summarizing `<BASE_SHA>..<TARGET_SHA>` synced/folded/dropped decisions).
-   - Section 2.1 table (every new/changed upstream unit).
-   - Section 6 JSON manifest (`upstream.lastPstackCommit`, `upstream.headChecked`, `upstream.version`, `skills`, `upstreamUnits`).
+   - Section 2.1 table (every new/changed upstream unit, keeping disposition and targets identical to Section 6).
+   - Section 6 JSON manifest (`upstream.lastPstackCommit` = `<TARGET_SHA>`, `upstream.headChecked` = `<HEAD_SHA>`, `upstream.version`, `skills`, `upstreamUnits`).
 2. Update `README.md`:
    - Upstream link (`https://github.com/cursor/plugins/tree/<TARGET_SHA>/pstack` + upstream version).
    - Skills table (every skill in `manifest.skills`, keeping descriptions accurate).
-3. Bump `plugin.json` `version`:
-   - `patch` (`x.y.Z`): prose tightening, bug fixes, or `folded`/`verbatim`-only updates with no new skill or major feature.
-   - `minor` (`x.Y.0`): adding a new skill or major capability (e.g., Lean 4 support, `/reframe`).
-   - `major` (`X.0.0`): removing a skill or breaking manifest/contract behavior.
+3. Update `plugin.json` (and `.github/workflows/ci.yml` if `run.ts` changed `TLC_TOOL`/`JAVA_TOOL`):
+   - Bump `version`: `patch` (`x.y.Z`) for prose tightening/bug fixes/`folded`/`verbatim`-only updates; `minor` (`x.Y.0`) for adding a new skill or major capability; `major` (`X.0.0`) for removing a skill or breaking contract behavior.
+   - Update `description` or `suggestedPrompts` (1–3 prompts) when a major capability shifts top-level plugin positioning.
 
 ### Step 4: Verification Gates (All Mandatory Before Commit)
 1. **Conformance & upstream-parity check (0 violations, 0 unmapped files, 0 verbatim drift):**
@@ -268,7 +280,7 @@ Classify every changed or added upstream file under `pstack/` in order:
    ```
 3. **Statechart compiler & render suite (when `skills/statechart/` is touched or before release):**
    ```bash
-   (cd skills/statechart/scripts && npm install --no-package-lock --no-audit --no-fund && TMPDIR="$(node --input-type=module -e 'import fs from "node:fs"; import os from "node:os"; console.log(fs.realpathSync(os.tmpdir()));')" PATH="$(mise where java temurin-25.0.5+8.0.LTS)/bin:$PATH" TLA2TOOLS="$(mise where http:tla2tools 1.7.4)/tla2tools.jar" npm test -- --test-concurrency=2; RC=$?; rm -rf node_modules; exit $RC)
+   (cd skills/statechart/scripts && npm install --no-package-lock --no-audit --no-fund && TMPDIR="$(node --input-type=module -e 'import fs from "node:fs"; import os from "node:os"; console.log(fs.realpathSync(os.tmpdir()));')" JAVA_BIN="$(mise which java --tool java@temurin-25 2>/dev/null || command -v java)" TLA2TOOLS="${TLA2TOOLS:-$(mise where http:tla2tools 2>/dev/null | head -n1)/tla2tools.jar}" PATH="$(dirname "$JAVA_BIN"):$PATH" npm test -- --test-concurrency=2; RC=$?; rm -rf node_modules; exit $RC)
    ```
    *(If `test/cli.test.ts` `SIGINT` timing flakes under parallel CPU load, rerun `node --disable-warning=ExperimentalWarning --test test/cli.test.ts` with the same canonical `TMPDIR`.)*
 4. **Clean tree check:** `git status --short` shows only intended tracked changes (no leftover `node_modules` or scratch files).
@@ -296,7 +308,7 @@ Classify every changed or added upstream file under `pstack/` in order:
     "repo": "cursor/plugins",
     "path": "pstack",
     "lastPstackCommit": "aa9d1dfec8",
-    "headChecked": "aa9d1dfec8",
+    "headChecked": "ecaecf2a4b",
     "version": "0.15.51"
   },
   "forbiddenLegacyPaths": [
@@ -371,7 +383,7 @@ Classify every changed or added upstream file under `pstack/` in order:
     "skills/poteto-help/references/": { "disposition": "superseded", "target": "README.md" },
     "skills/poteto-mode/SKILL.md": { "disposition": "folded", "target": "skills/pstack/SKILL.md" },
     "skills/poteto-mode/worker.md": { "disposition": "folded", "target": "skills/pstack/references/swarm-contract.md" },
-    "skills/poteto-mode/playbooks/eval.md": { "disposition": "folded", "target": "skills/crucible/SKILL.md" },
+    "skills/poteto-mode/playbooks/eval.md": { "disposition": "folded", "target": ["skills/crucible/SKILL.md", "skills/no-prose/SKILL.md"] },
     "skills/poteto-mode/playbooks/": { "disposition": "folded", "target": "skills/pstack/SKILL.md" },
     "skills/poteto-mode/references/": { "disposition": "dropped", "target": null },
     "skills/poteto-mode/scripts/": { "disposition": "dropped", "target": null },
