@@ -1,6 +1,6 @@
 # Upstream Sync Contract (`cursor/plugins/pstack` -> `agy-pstack-next`)
 
-This file is the live refinement contract, translation specification, and cold-sync operational runbook between upstream [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/eb55343ae3/pstack) (`0.15.50`) and `agy-pstack-next`. Every upstream file and every downstream file must be accounted for in both the Markdown tables below and the machine-readable manifest at the bottom of this file, enforced by [`scripts/check-conformance.mjs`](scripts/check-conformance.mjs).
+This file is the live refinement contract, translation specification, and cold-sync operational runbook between upstream [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/aa9d1dfec8/pstack) (`0.15.51`) and `agy-pstack-next`. Every upstream file and every downstream file must be accounted for in both the Markdown tables below and the machine-readable manifest at the bottom of this file, enforced by [`scripts/check-conformance.mjs`](scripts/check-conformance.mjs).
 
 ---
 
@@ -10,8 +10,8 @@ This file is the live refinement contract, translation specification, and cold-s
 |---|---|
 | Upstream repository | `cursor/plugins` (`pstack/`) |
 | Base audited commit | `2f87c854fe` (`0.15.43`) |
-| Current synced commit | `eb55343ae3` (`0.15.50`) |
-| Downstream version | `3.5.0` (`plugin.json`) |
+| Current synced commit | `aa9d1dfec8` (`0.15.51`) |
+| Downstream version | `3.6.0` (`plugin.json`) |
 
 ### Baseline Measurements (Before Remediation)
 
@@ -72,6 +72,7 @@ Dispositions:
 | `skills/maintain-verification-skill/SKILL.md` | `adapted` | `skills/maintain-verification-skill/SKILL.md` | `swarm` tier: checks `.agents/skills/verify-*/`, parallel `inherit` source scouts + single `share` `live-driver` + `verifier` gate. |
 | `skills/make-bot-ui/SKILL.md` | `dropped` | — | Grok Bot webhook UI builder outside `agy` core workflows. |
 | `skills/no-comments/SKILL.md` | `folded` | `rules/AGENTS.md` | Comment hygiene folded into `rules/AGENTS.md#24` and `/pstack` `deslop` gate. |
+| `skills/no-prose/SKILL.md` | `adapted` | `skills/no-prose/SKILL.md` | `dual` tier: audits agent-facing markdown inline or via `swarm` `share` replicates, drops `disable-model-invocation`, and inlines `eval.md` controls (`transcript.jsonl`, blinding, swapped A/B, verbosity, deterministic-first). |
 | `skills/poteto-help/SKILL.md` | `superseded` | `README.md` | Skill routing table covered by `README.md`, `plugin.json` `suggestedPrompts`, and `antigravity_guide`. |
 | `skills/poteto-help/references/` | `superseded` | `README.md` | Recipes and prompting guides omitted alongside `poteto-help`. |
 | `skills/poteto-mode/SKILL.md` | `folded` | `skills/pstack/SKILL.md` | Routing, verification gates, and single-model policy folded into `/pstack` + `rules/AGENTS.md`. |
@@ -154,7 +155,7 @@ Every adapted or new downstream file must satisfy all invariants checked by [`sc
    - Single-model policy MUST hold: no autonomous model slugs (`claude-opus-*`, `claude-fable-*`, `gemini-4-*`, `gpt-5*`, `inherit-parent`), no `action: "models"`, no `across model families`, `cross-family`, `another vendor`, `vendor other than`, `different model family`, or `cross-vendor`, and no redundant built-in mechanics instructions (`swarm_monitor`, `swarm_narrator`, `plan.json`, `open_board`).
 5. **Skill Tier Contracts:**
    - `swarm` tier (`create-formal-verification-skill`, `create-verification-skill`, `crucible`, `interrogate`, `maintain-formal-verification-skill`, `maintain-verification-skill`, `pstack`, `understand`): links `swarm-contract.md` and executes via `swarm` workers.
-   - `dual` tier (`statechart`, `typescript-best-practices`): links `swarm-contract.md` for broad App/CLI multi-agent work AND specifies inline execution without spawning a nested `swarm` when invoked in `/boost`, `/teamwork`, an IDE extension, an active worker, or a single-file/single-model task.
+   - `dual` tier (`no-prose`, `statechart`, `typescript-best-practices`): links `swarm-contract.md` for broad App/CLI multi-agent work AND specifies inline execution without spawning a nested `swarm` when invoked in `/boost`, `/teamwork`, an IDE extension, an active worker, or a single-file/single-model task.
    - `inline` tier (`bro`, `reframe`): contains the exact sentence `Never spawn swarm workers, write files, or edit the repository.` and never calls `swarm{action:`.
 6. **Layout & Links:** No legacy paths (`.antigravity-plugin`, `.cursor-plugin`, `.cursor`, `hooks.json`, `hooks`, `roles`, `agents`, `automations`, `docs`, `skills/verify-gen`, `skills/pstack/references/principles.md`); `scripts/` inside `skills/` is permitted ONLY at `skills/statechart/scripts`; executable bits preserved on `skills/statechart/scripts/statechart` and `scripts/check-conformance.mjs`; zero broken relative Markdown links.
 
@@ -281,9 +282,9 @@ Classify every changed or added upstream file under `pstack/` in order:
   "upstream": {
     "repo": "cursor/plugins",
     "path": "pstack",
-    "lastPstackCommit": "eb55343ae3",
-    "headChecked": "eb55343ae3",
-    "version": "0.15.50"
+    "lastPstackCommit": "aa9d1dfec8",
+    "headChecked": "aa9d1dfec8",
+    "version": "0.15.51"
   },
   "forbiddenLegacyPaths": [
     ".antigravity-plugin",
@@ -313,6 +314,7 @@ Classify every changed or added upstream file under `pstack/` in order:
     "interrogate": { "tier": "swarm" },
     "maintain-formal-verification-skill": { "tier": "swarm" },
     "maintain-verification-skill": { "tier": "swarm" },
+    "no-prose": { "tier": "dual" },
     "pstack": { "tier": "swarm" },
     "reframe": { "tier": "inline" },
     "statechart": { "tier": "dual" },
@@ -351,6 +353,7 @@ Classify every changed or added upstream file under `pstack/` in order:
     "skills/maintain-verification-skill/SKILL.md": { "disposition": "adapted", "target": "skills/maintain-verification-skill/SKILL.md" },
     "skills/make-bot-ui/SKILL.md": { "disposition": "dropped", "target": null },
     "skills/no-comments/SKILL.md": { "disposition": "folded", "target": "rules/AGENTS.md" },
+    "skills/no-prose/SKILL.md": { "disposition": "adapted", "target": "skills/no-prose/SKILL.md" },
     "skills/poteto-help/SKILL.md": { "disposition": "superseded", "target": "README.md" },
     "skills/poteto-help/references/": { "disposition": "superseded", "target": "README.md" },
     "skills/poteto-mode/SKILL.md": { "disposition": "folded", "target": "skills/pstack/SKILL.md" },

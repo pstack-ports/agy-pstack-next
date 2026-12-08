@@ -1,6 +1,6 @@
 # pstack
 
-Pstack-inspired workflows for Google Antigravity (`agy`), adapted from [pstack](https://github.com/cursor/plugins/tree/eb55343ae3/pstack) (`0.15.50`) by [Lauren Tan (poteto)](https://x.com/poteto).
+Pstack-inspired workflows for Google Antigravity (`agy`), adapted from [pstack](https://github.com/cursor/plugins/tree/aa9d1dfec8/pstack) (`0.15.51`) by [Lauren Tan (poteto)](https://x.com/poteto).
 
 If you want to go fast, go deep first. Throughput without verification only ships broken code faster. `pstack` layers disciplined engineering principles, orthogonal design bakeoffs, TLA+ statechart verification, adversarial exploit testing, and zero-slop code hygiene directly on top of Antigravity's built-in `swarm` runtime.
 
@@ -34,6 +34,7 @@ No setup command, hook registration, or model config file is required. Start imm
 | [`/typescript-best-practices`](./skills/typescript-best-practices/SKILL.md) | TypeScript type-system and boundary discipline grounded in concrete syntax and [`patterns.md`](./skills/typescript-best-practices/references/patterns.md) when reading or editing `.ts`/`.tsx` files. |
 | [`/statechart`](./skills/statechart/SKILL.md) | Full TLA+ (TLC) model checker and Lean 4 proof auditor (`scripts/statechart` + Pele SVG rendering) with user-language views, shortest bug paths, and unproven-gap charts. |
 | [`/reframe`](./skills/reframe/SKILL.md) | Disambiguate vague problem descriptions, teach 8–12 ranked expert terms with verified citations and neighboring-field analogies, and rewrite the ask. |
+| [`/no-prose`](./skills/no-prose/SKILL.md) | Audit agent-facing markdown, encode enforceable rules in code, types, lints, or tests, and prune surviving prose via blinded ablation. |
 | [`/create-verification-skill`](./skills/create-verification-skill/SKILL.md) | Interview a repo, generate a `.agents/skills/verify-<app>/` behavioral harness + `features/` map, and prove it cold end to end. |
 | [`/maintain-verification-skill`](./skills/maintain-verification-skill/SKILL.md) | Parallel source-drift audit + single-owner live pass across every mapped feature (`clean`, `changed`, or `blocked`) under strict edit scope. |
 | [`/create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md) | Formally verify a high-consequence concurrency, state-machine, parser, or input invariant (TLA+, SMT, prover, or PBT), prove failure sensitivity, and generate `.agents/skills/verify-<area>-formal/`. |
