@@ -28,7 +28,7 @@ Only edit the verification skill's own directory (its `SKILL.md`, `features/`, a
 
 ## Pass
 
-0. **Locate the target.** Find the verification skill to maintain in `TARGET_CWD`: the project-local skill whose body has launch/drive sections and a feature map (usually `.agents/skills/verify-*/`, or `.cursor/skills/verify-*/` in cross-tool repos). Several candidates -> ask which one; none -> stop and point at [`/create-verification-skill`](../create-verification-skill/SKILL.md) instead of inventing a target.
+0. **Locate the target.** Find the verification skill to maintain in `TARGET_CWD`: the project-local skill whose body has launch/drive sections and a feature map (usually `.agents/skills/verify-*/`). Several candidates -> ask which one; none -> stop and point at [`/create-verification-skill`](../create-verification-skill/SKILL.md) instead of inventing a target.
 
 1. **Index & source wave (`swarm` read-only scouts, `workspace: "inherit"`).** Delegate all repo reading to concurrent read-only scouts anchored to `TARGET_CWD`: shard feature files via `tasks: [...]` (or per-slice scouts) plus an index/churn scout checking feature-map `README.md` entries and recent `git -C <TARGET_CWD> log` churn for unmapped user-facing surfaces (requiring a concrete source path before calling one missing). Each feature scout explains "how does this user-facing feature work?" from source, flags likely doc drift with `file:line` citations, and posts `[done]` with `feature summary / source entry points / likely drift or none / one recipe`. Scouts never drive the app or edit files.
 
