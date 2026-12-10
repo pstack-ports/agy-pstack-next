@@ -4,8 +4,8 @@ description: >-
   Check a TLA+ model with TLC or a Lean 4 proof and draw it as Mermaid. Report
   shortest bug paths for TLA+, and plain-English lemma graphs, proof trees,
   gaps, failing steps, native code, and custom axioms for Lean 4. Use for
-  /agy-pstack-next:statechart, /statechart, or to show a bug as a path through
-  states across /pstack, /crucible, /interrogate, and formal verification
+  /pstack:statechart, /statechart, or to show a bug as a path through
+  states across /poteto-mode, /crucible, /interrogate, and formal verification
   skills.
 ---
 
@@ -13,7 +13,7 @@ description: >-
 
 Draw how a TLA+ system moves between states or how a Lean 4 proof works, in the operator's words.
 
-When invoked directly by the user in App/CLI for a broad multi-component system, follow built-in `swarm` and [`../pstack/references/swarm-contract.md`](../pstack/references/swarm-contract.md): delegate spec or proof authoring, TLC or Lean checking, Pele rendering, and real-code bug replay to `swarm` worker(s), passing this skill's resolved `<plugin-dir>/skills/statechart/SKILL.md` path in each brief. When running inside `/boost`, `/teamwork`, an IDE extension, an active worker, or a single-model or single-theorem check, execute the steps below inline in a fresh `SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/statechart-XXXXXX")"` folder outside any repository worktree (never shell `$$`) without spawning a nested `swarm`.
+When invoked directly by the user in App/CLI for a broad multi-component system, follow built-in `swarm` and [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md): delegate spec or proof authoring, TLC or Lean checking, Pele rendering, and real-code bug replay to `swarm` worker(s), passing this skill's resolved `<plugin-dir>/skills/statechart/SKILL.md` path in each brief. When running inside `/boost`, `/teamwork`, an IDE extension, an active worker, or a single-model or single-theorem check, execute the steps below inline in a fresh `SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/statechart-XXXXXX")"` folder outside any repository worktree (never shell `$$`) without spawning a nested `swarm`.
 
 ## Run
 

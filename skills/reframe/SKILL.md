@@ -4,7 +4,7 @@ description: >-
   Teach the expert words for what the user is building, list candidate problems
   when a description is ambiguous, borrow terms from neighboring fields that
   solved the same problem, and rewrite the description with them. Use for
-  /agy-pstack-next:reframe or /reframe.
+  /pstack:reframe or /reframe.
 ---
 
 # Reframe

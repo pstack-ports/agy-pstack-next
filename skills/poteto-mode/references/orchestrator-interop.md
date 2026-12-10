@@ -1,6 +1,6 @@
 # Cross-Orchestrator Interop (`/swarm`, `/boost`, `/teamwork`)
 
-`agy-pstack-next` stays strictly on built-in `swarm` for multi-agent Layer 2 protocols (`/pstack`, `/crucible`, `/interrogate`, `/understand`), while exporting portable Layer 1 discipline ([`rules/AGENTS.md`](../../../rules/AGENTS.md), [`/typescript-best-practices`](../../typescript-best-practices/SKILL.md), [`/statechart`](../../statechart/SKILL.md), and `.agents/skills/verify-*`) into regular mode, `/boost`, `/teamwork`, and IDE extensions per [`swarm-contract.md`](swarm-contract.md). Whenever `agy-pstack-next` is enabled, `rules/AGENTS.md` is merged automatically into the active rule set across all modes.
+`pstack` stays strictly on built-in `swarm` for multi-agent Layer 2 protocols (`/poteto-mode`, `/crucible`, `/interrogate`, `/understand`), while exporting portable Layer 1 discipline ([`rules/AGENTS.md`](../../../rules/AGENTS.md), [`/typescript-best-practices`](../../typescript-best-practices/SKILL.md), [`/statechart`](../../statechart/SKILL.md), and `.agents/skills/verify-*`) into regular mode, `/boost`, `/teamwork`, and IDE extensions per [`swarm-contract.md`](swarm-contract.md). Whenever `pstack` is enabled, `rules/AGENTS.md` is merged automatically into the active rule set across all modes.
 
 ## 1. Runtime Fit Guide
 
@@ -12,7 +12,7 @@
 
 ## 2. Grounded Handoff Brief Template
 
-When `/pstack` recommends `/boost` or `/teamwork` (or hands off after `/understand` or `/crucible`), emit a copy-ready brief containing:
+When `/poteto-mode` recommends `/boost` or `/teamwork` (or hands off after `/understand` or `/crucible`), emit a copy-ready brief containing:
 
 1. **Target & Scope:** `TARGET_CWD` (`git rev-parse --show-toplevel`), target files or branch, and the falsifiable done predicate.
 2. **Verification Oracle:** Exact path to `.agents/skills/verify-*` (or formal `verify-*-formal`) plus baseline command.
@@ -21,7 +21,7 @@ When `/pstack` recommends `/boost` or `/teamwork` (or hands off after `/understa
 
 ## 3. Optional Repo Rule (`.agents/rules/pstack-gates.md`)
 
-`rules/AGENTS.md` already loads Pstack's engineering principles automatically whenever `agy-pstack-next` is enabled. For repositories whose contributors run `/boost` or `/teamwork` without the plugin installed, add an opt-in `.agents/rules/pstack-gates.md`:
+`rules/AGENTS.md` already loads Pstack's engineering principles automatically whenever `pstack` is enabled. For repositories whose contributors run `/boost` or `/teamwork` without the plugin installed, add an opt-in `.agents/rules/pstack-gates.md`:
 
 ```markdown
 - Before claiming a task done, run any matching `.agents/skills/verify-*/SKILL.md` cold and report real command output.

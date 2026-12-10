@@ -3,7 +3,7 @@ name: create-verification-skill
 description: >-
   Generate a project-local verification skill (.agents/skills/verify-<app>/)
   that drives your app the way a user does — any language, framework, or
-  platform. Use for /agy-pstack-next:create-verification-skill,
+  platform. Use for /pstack:create-verification-skill,
   /create-verification-skill, "make a control skill for this repo", or when a
   project has no scripted way to prove UI/CLI/service behavior.
 ---
@@ -14,11 +14,11 @@ Every serious project needs a scripted way to drive the real app and prove behav
 
 ## Swarm Orchestration
 
-Follow built-in `swarm` and [`../pstack/references/swarm-contract.md`](../pstack/references/swarm-contract.md), delegating Sections 1–4 below across three worker roles on `TARGET_CWD`:
+Follow built-in `swarm` and [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md), delegating Sections 1–4 below across three worker roles on `TARGET_CWD`:
 
 1. **Interview scouts (`workspace: "inherit"`):** Map `Surface`, `Run`, `Drive`, `Observe`, and `Isolate` in parallel (Section 1).
 2. **Skill author (`verify-author`, `workspace: "share"`):** Author `.agents/skills/verify-<app>/` and `features/` (Sections 2–3, passing `<plugin-dir>/skills/create-verification-skill/references/feature-map-example/` in `verify-author`'s brief), commit locally, and ring `@verifier [done] <sha> <cwd>`.
-3. **Cold `verifier` (`workspace: "share"`):** Check out `<author_cwd> <sha>` detached, prove `.agents/skills/verify-<app>/SKILL.md` cold end to end (Section 4), and post `@coordinator [done] PASS` (or `@verify-author` on `ISSUES`). Audit and land `<author_cwd> <sha>` into `TARGET_CWD` per [`../pstack/references/swarm-contract.md`](../pstack/references/swarm-contract.md).
+3. **Cold `verifier` (`workspace: "share"`):** Check out `<author_cwd> <sha>` detached, prove `.agents/skills/verify-<app>/SKILL.md` cold end to end (Section 4), and post `@coordinator [done] PASS` (or `@verify-author` on `ISSUES`). Audit and land `<author_cwd> <sha>` into `TARGET_CWD` per [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md).
 
 ## 1. Interview the repo, not the user
 

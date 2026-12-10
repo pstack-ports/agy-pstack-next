@@ -1,7 +1,7 @@
 {
-  "name": "agy-pstack-next",
-  "displayName": "agy-pstack-next",
-  "version": "3.6.0",
+  "name": "pstack",
+  "displayName": "pstack",
+  "version": "4.0.0",
   "description": "Composable Pstack engineering kit and swarm-native workflows across Antigravity's /swarm, /boost, and /teamwork.",
   "author": {
     "name": "Lauren Tan"
@@ -10,8 +10,8 @@
   "repository": "https://github.com/pstack-ports/agy-pstack-next",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
-    "/agy-pstack-next:pstack reproduce this bug with a failing behavioral test, fix the root cause in an isolated worktree, and prove it passes",
-    "/agy-pstack-next:crucible explore three orthogonal design axes in isolated worktrees, judge blind against red flags, and synthesize the winner",
-    "/agy-pstack-next:interrogate try to break this diff with executable repros and map transitive caller and rollout blast radius"
+    "/pstack:poteto-mode reproduce this bug with a failing behavioral test, fix the root cause in an isolated worktree, and prove it passes",
+    "/pstack:crucible explore three orthogonal design axes in isolated worktrees, judge blind against red flags, and synthesize the winner",
+    "/pstack:interrogate try to break this diff with executable repros and map transitive caller and rollout blast radius"
   ]
 }

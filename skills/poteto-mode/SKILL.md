@@ -1,13 +1,13 @@
 ---
-name: pstack
+name: poteto-mode
 description: >-
   Swarm-native engineering coordinator for features, bug fixes, caller-migrating
   refactors, performance hillclimbs, ambiguous or multi-phase programs, and
-  opt-in PR shipping. Use for /agy-pstack-next:pstack, /pstack, "figure it out",
+  opt-in PR shipping. Use for /pstack:poteto-mode, /poteto-mode, "figure it out",
   or non-trivial engineering work across an Antigravity native swarm.
 ---
 
-# Pstack Swarm Coordinator
+# Poteto Mode (Pstack Swarm Coordinator)
 
 Follow built-in `swarm`, [`references/swarm-contract.md`](references/swarm-contract.md), [`rules/AGENTS.md`](../../rules/AGENTS.md), and [`references/orchestrator-interop.md`](references/orchestrator-interop.md) (plus [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) on `.ts`/`.tsx` files). For coupled single-area puzzles better suited to `/boost` or multi-day milestone campaigns better suited to `/teamwork`, follow [`references/orchestrator-interop.md`](references/orchestrator-interop.md) to emit a grounded handoff brief (citing `.agents/skills/verify-*` and tailored rules from [`rules/AGENTS.md`](../../rules/AGENTS.md)), or use `/interrogate` + `verifier` to gate landing external outputs into `TARGET_CWD`.
 

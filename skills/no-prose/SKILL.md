@@ -3,7 +3,7 @@ name: no-prose
 description: >-
   Audit unstructured agent-facing prose, replace enforceable rules with code,
   types, lints, and tests, and prune remaining text by blinded ablation. Use
-  for /agy-pstack-next:no-prose or /no-prose.
+  for /pstack:no-prose or /no-prose.
 ---
 
 # No prose
@@ -12,7 +12,7 @@ Audit unstructured agent-facing text in scope, replace enforceable rules with ex
 
 Scope defaults to `TARGET_CWD` (the repository root resolved via `git rev-parse --show-toplevel`), or to the directories and files the caller names.
 
-When running inside `/boost`, `/teamwork`, an IDE extension, an active worker, or a single-file audit, run Steps 1–2 inline without spawning a nested `swarm` per the Embedded Context rule in [`../pstack/references/swarm-contract.md`](../pstack/references/swarm-contract.md). When running Step 3's multi-arm blinded ablation directly in App/CLI, follow built-in `swarm` and [`../pstack/references/swarm-contract.md`](../pstack/references/swarm-contract.md) using isolated `workspace: "share"` worktrees.
+When running inside `/boost`, `/teamwork`, an IDE extension, an active worker, or a single-file audit, run Steps 1–2 inline without spawning a nested `swarm` per the Embedded Context rule in [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md). When running Step 3's multi-arm blinded ablation directly in App/CLI, follow built-in `swarm` and [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md) using isolated `workspace: "share"` worktrees.
 
 ## 1. Inventory and classify
 
@@ -34,7 +34,7 @@ If zero prose survives Step 2, or if you are reviewing a single short file whose
 Scale the experiment to the remaining prose: use only the controls that can change the prune decision.
 
 1. **Frame and preregister.** Pick 1 or 2 representative real tasks from `TARGET_CWD` (adding a negative-control task when instructions could over-trigger or bloat unrelated work). Define deterministic behavioral and probe checks first; write a 3–6 criterion rubric only for subjective dimensions a `judge` must score, and hold both back from workers. Freeze variants, tasks, exclusion rules, and the prune bar before running any arm (for example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions). Pilot the baseline once to rule out ceiling or floor effects before scaling up.
-2. **Isolate and blind `swarm` replicates.** Spawn 3 fresh isolated replicates (`workspace: "share"`) per condition on clean detached commits differing only in the text under test, inheriting the session model per [`../pstack/references/swarm-contract.md`](../pstack/references/swarm-contract.md):
+2. **Isolate and blind `swarm` replicates.** Spawn 3 fresh isolated replicates (`workspace: "share"`) per condition on clean detached commits differing only in the text under test, inheriting the session model per [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md):
    - Condition A has the full current instructions and skills.
    - Condition B has domain-only instructions.
    - Condition C has minimal root instructions only, with zero skills and zero extra docs.
@@ -47,4 +47,4 @@ Scale the experiment to the remaining prose: use only the controls that can chan
 1. Report the scorecard across Conditions A, B, and C with medians, replicate spreads, probe pass rates, and byte sizes before and after (plus blinded pairs when prose or judgment matters).
 2. List every doc and skill that was never opened, every leak or blinding defect found in transcripts or artifacts, and every case where extra text helped or hurt.
 3. Delete every doc, rule, or skill that fails the pre-registered prune rule. Never rationalize keeping prose that missed the bar.
-4. Convert every recurring failure mode seen across replicates into a test, type, or lint instead of adding new prose, then retire all task workers per [`../pstack/references/swarm-contract.md`](../pstack/references/swarm-contract.md).
+4. Convert every recurring failure mode seen across replicates into a test, type, or lint instead of adding new prose, then retire all task workers per [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md).

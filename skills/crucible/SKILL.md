@@ -4,13 +4,13 @@ description: >-
   Explore competing designs (sketch) or working prototypes (full) across
   orthogonal structural axes in isolated share worktrees, grade blind against
   design red flags, and synthesize via warm fork and cherry-pick. Use for
-  /agy-pstack-next:crucible, /crucible, "design this", "architect this", or
+  /pstack:crucible, /crucible, "design this", "architect this", or
   comparing structural options before committing to one shape.
 ---
 
 # Crucible
 
-Follow built-in `swarm` and [`../pstack/references/swarm-contract.md`](../pstack/references/swarm-contract.md) to explore structurally distinct designs in parallel, grade them blind against [`../../rules/AGENTS.md`](../../rules/AGENTS.md), and synthesize the strongest boundary.
+Follow built-in `swarm` and [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md) to explore structurally distinct designs in parallel, grade them blind against [`../../rules/AGENTS.md`](../../rules/AGENTS.md), and synthesize the strongest boundary.
 
 ## Phase 1. Ground Constraints & Pick Fidelity
 
@@ -39,4 +39,4 @@ Keep `design-a..c` in `waiting` so their `share` worktrees remain available for 
 
 1. Review the winning diff and `judge` citations; pause here only if the user asked to approve before synthesis.
 2. Spawn `synth` (`workspace: "share"`, `fork: "<winning-design>"`) to check out `<winner_cwd> <winner_sha>` detached, fetch targeted donor commits, and rewrite grafted pieces into **one** unified mental model (re-sketching if filling `sketch` bodies leaks internals across boundaries).
-3. Gate `synth` with an independent `verifier` (running `.agents/skills/verify-*` when present), then audit, land into `TARGET_CWD`, and retire task workers per [`../pstack/references/swarm-contract.md`](../pstack/references/swarm-contract.md).
+3. Gate `synth` with an independent `verifier` (running `.agents/skills/verify-*` when present), then audit, land into `TARGET_CWD`, and retire task workers per [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md).

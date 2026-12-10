@@ -5,7 +5,7 @@ description: >-
   code changes: find the commits that touched verified code, update the model,
   harness, or properties to describe the code as it is now, rerun, and say
   whether each failure is drift in the verification or a bug in the code. Use
-  for /agy-pstack-next:maintain-formal-verification-skill,
+  for /pstack:maintain-formal-verification-skill,
   /maintain-formal-verification-skill, "is the model still true to the code",
   or after merges and refactors that touched verified code without rechecking it.
 ---
@@ -14,7 +14,7 @@ description: >-
 
 A formal check proves a property of what it describes. When the code changes and the verification does not, the check can keep passing while it describes code that no longer exists. That pass is the dangerous case, because it looks like a proof. This skill is the upkeep loop for a verify skill that [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) generated, or for any project-local skill that runs a model checker, prover, or code-level verifier against named code. The project-local skill handles a change that an agent makes while it uses that skill. This skill handles the changes that skipped it: merges, edits made without the skill across `/swarm`, `/boost`, `/teamwork`, or direct sessions, and drift that builds up across many commits.
 
-Follow built-in `swarm` and [`../pstack/references/swarm-contract.md`](../pstack/references/swarm-contract.md) on `TARGET_CWD`, directing solver/TLC scratch outputs into per-worker `mktemp -d` directories outside the repo and passing `<plugin-dir>/skills/statechart/SKILL.md` in briefs whenever a check uses [`/statechart`](../statechart/SKILL.md).
+Follow built-in `swarm` and [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md) on `TARGET_CWD`, directing solver/TLC scratch outputs into per-worker `mktemp -d` directories outside the repo and passing `<plugin-dir>/skills/statechart/SKILL.md` in briefs whenever a check uses [`/statechart`](../statechart/SKILL.md).
 
 ## Outcomes
 
@@ -47,7 +47,7 @@ Edit only the verification: models, harnesses, property files, and the verify sk
    - **Pass:** the check can now pass on a description that has lost the ability to fail. Inside the disposable `share` worktree, break the new code the way the property guards against, such as removing a new check or reordering a new step, and confirm that the check catches it. Then drop the break.
    - **Fail:** replay the counterexample against the real code, step by step. If a step cannot happen in the code, the verification is wrong. Fix the verification, and say what was wrong. If every step can happen, it is a bug. Name the commit that introduced it, tell the counterexample as a sequence of steps in the code's own words, and state the harm in one sentence. If a cheap test or reproduction against the real code shows the bug, add it to the report as evidence. Do not commit it to the product code.
 
-5. **Update the verify skill & land cleanly.** Update covered code, commands, bounds, assumptions, and `sync_commit` (`git -C <TARGET_CWD> rev-parse HEAD`; never advance `sync_commit` for a `blocked` check). Gate `<author_cwd> <sha>` with a cold `verifier` (`workspace: "share"`, detached `HEAD`) confirming steps run and edits touch only verification files, then audit, land into `TARGET_CWD` when changed, and retire task workers per [`../pstack/references/swarm-contract.md`](../pstack/references/swarm-contract.md).
+5. **Update the verify skill & land cleanly.** Update covered code, commands, bounds, assumptions, and `sync_commit` (`git -C <TARGET_CWD> rev-parse HEAD`; never advance `sync_commit` for a `blocked` check). Gate `<author_cwd> <sha>` with a cold `verifier` (`workspace: "share"`, detached `HEAD`) confirming steps run and edits touch only verification files, then audit, land into `TARGET_CWD` when changed, and retire task workers per [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md).
 
 ## Report
 

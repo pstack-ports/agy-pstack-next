@@ -4,7 +4,7 @@ description: >-
   Generate a project-local skill (.agents/skills/verify-<area>-formal/) that
   formally verifies the code where a bug costs the most and tests reach the
   least, in any language, with whichever verification tool fits. Use for
-  /agy-pstack-next:create-formal-verification-skill,
+  /pstack:create-formal-verification-skill,
   /create-formal-verification-skill, "model-check this race", "prove this
   invariant", or when concurrency, retries, state machines, parsers, or unsafe
   code need more than tests.
@@ -16,11 +16,11 @@ A test checks the cases that someone thought to write. Formal verification check
 
 ## Swarm Orchestration
 
-Follow built-in `swarm` and [`../pstack/references/swarm-contract.md`](../pstack/references/swarm-contract.md), delegating the workflow below across three worker roles on `TARGET_CWD`:
+Follow built-in `swarm` and [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md), delegating the workflow below across three worker roles on `TARGET_CWD`:
 
 1. **Target scout (`workspace: "inherit"`):** Survey concurrency, retries, leases, state machines, parsers, or unsafe code in `TARGET_CWD` to pick the highest-consequence target and lowest-cost tool.
 2. **Formal author (`formal-author`, `workspace: "share"`):** Author `.agents/skills/verify-<area>-formal/` in its worktree (writing solver/TLC outputs to `mktemp -d` outside the repo, and passing `<plugin-dir>/skills/statechart/SKILL.md` when TLA+ or Lean 4 is chosen), prove failure sensitivity on a temporary scratch break, drop the product break so only `.agents/skills/verify-<area>-formal/` is committed, and ring `@verifier [done] <sha> <cwd>`.
-3. **Cold `verifier` (`workspace: "share"`):** Check out `<author_cwd> <sha>` detached, run `.agents/skills/verify-<area>-formal/SKILL.md` cold on its own scratch break, drop the break to confirm baseline, and post `@coordinator [done] PASS` (or `@formal-author` on `ISSUES`). Audit and land `<author_cwd> <sha>` into `TARGET_CWD` per [`../pstack/references/swarm-contract.md`](../pstack/references/swarm-contract.md).
+3. **Cold `verifier` (`workspace: "share"`):** Check out `<author_cwd> <sha>` detached, run `.agents/skills/verify-<area>-formal/SKILL.md` cold on its own scratch break, drop the break to confirm baseline, and post `@coordinator [done] PASS` (or `@formal-author` on `ISSUES`). Audit and land `<author_cwd> <sha>` into `TARGET_CWD` per [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md).
 
 ## Choose the target from the code
 
