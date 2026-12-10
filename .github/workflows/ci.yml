@@ -66,7 +66,7 @@ jobs:
           trap 'rm -rf "$AGY_HOME"' EXIT
           HOME="$AGY_HOME" agy plugin validate --strict .
           HOME="$AGY_HOME" agy plugin install .
-          HOME="$AGY_HOME" agy plugin validate --strict "$AGY_HOME/.gemini/config/plugins/agy-pstack-next"
+          HOME="$AGY_HOME" agy plugin validate --strict "$AGY_HOME/.gemini/config/plugins/pstack"
           HOME="$AGY_HOME" agy plugin list --json > "$AGY_HOME/plugins.json"
           node scripts/check-conformance.mjs --plugins-json "$AGY_HOME/plugins.json"
           node --test scripts/check-conformance.test.mjs

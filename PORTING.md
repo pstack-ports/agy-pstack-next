@@ -1,6 +1,6 @@
-# Upstream Sync Contract (`cursor/plugins/pstack` -> `agy-pstack-next`)
+# Upstream Sync Contract (`cursor/plugins/pstack` -> `pstack` in `pstack-ports/agy-pstack-next`)
 
-This file is the live refinement contract, translation specification, and cold-sync operational runbook between upstream [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/aa9d1dfec8/pstack) (`0.15.51`) and `agy-pstack-next`. Every upstream file and every downstream file must be accounted for in both the Markdown tables below and the machine-readable manifest at the bottom of this file, enforced by [`scripts/check-conformance.mjs`](scripts/check-conformance.mjs).
+This file is the live refinement contract, translation specification, and cold-sync operational runbook between upstream [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/aa9d1dfec8/pstack) (`0.15.51`) and the `pstack` plugin (repo `pstack-ports/agy-pstack-next`). Every upstream file and every downstream file must be accounted for in both the Markdown tables below and the machine-readable manifest at the bottom of this file, enforced by [`scripts/check-conformance.mjs`](scripts/check-conformance.mjs).
 
 ---
 
@@ -11,7 +11,7 @@ This file is the live refinement contract, translation specification, and cold-s
 | Upstream repository | `cursor/plugins` (`pstack/`) |
 | Base audited commit | `2f87c854fe` (`0.15.43`) |
 | Current synced commit | `aa9d1dfec8` (`0.15.51`, `HEAD` at `ecaecf2a4b` has no later `pstack/` commits) |
-| Downstream version | `3.6.0` (`plugin.json`) |
+| Downstream version | `4.0.0` (`plugin.json`, plugin `pstack`, repo `pstack-ports/agy-pstack-next`) |
 
 ### Baseline Audit (`2f87c854fe..HEAD`, Before Remediation)
 
@@ -31,17 +31,18 @@ This file is the live refinement contract, translation specification, and cold-s
 
 - **`2f87c854fe..eb55343ae3` (`0.15.43 -> 0.15.50`, downstream `3.5.0`):** Synced `0b46ec399d`, `2dd5c0ccc5`, `9e278fe4d4`, `4d5593ed7f`, `eb55343ae3`; dropped `e58dd04360`, `dd24b67072` (autonomous Gemini 4 Neon panel model overrides).
 - **`eb55343ae3..aa9d1dfec8` (`0.15.50 -> 0.15.51`, downstream `3.6.0`, clean-room cold replay `ebb6243`):** Ported `skills/no-prose/SKILL.md` (`dual` tier), folded `eval.md` deterministic-first / swapped-order / verbosity controls into `skills/crucible/SKILL.md` + `skills/no-prose/SKILL.md`, and recorded `dropped`/`superseded` delta on `.cursor-plugin/plugin.json`, `docs/guide/09-make-it-yours.md`, `skills/poteto-help/SKILL.md`, and `skills/poteto-help/references/recipes.md`. Six cold-replay friction points surfaced in `PORTING.md` were resolved in the integration commit.
+- **`3.6.0 -> 4.0.0` (plugin & coordinator skill rename):** Shortened plugin `name`/`displayName` in `plugin.json` from `agy-pstack-next` to `pstack` (keeping repo `pstack-ports/agy-pstack-next`), renamed `skills/pstack/` -> `skills/poteto-mode/` (`/pstack:poteto-mode`, `/poteto-mode`) promoting `skills/poteto-mode/SKILL.md` from `folded` to `adapted`, updated skill slash names (`/pstack:<skill>`) and `@pstack/statechart`.
 
 ---
 
-## 2. Refinement Mapping (`R: cursor/plugins/pstack <-> agy-pstack-next`)
+## 2. Refinement Mapping (`R: cursor/plugins/pstack <-> pstack`)
 
 Dispositions:
 - `verbatim`: Byte-for-byte identical to upstream (`scripts/check-conformance.mjs --upstream` enforces exact parity).
 - `adapted`: Synced functionally with explicit Antigravity / native-`swarm` translation invariants applied.
 - `folded`: Distilled into an existing downstream skill or always-loaded rule (`rules/AGENTS.md`).
 - `superseded`: Replaced by an Antigravity built-in capability (`native_swarm`, root `plugin.json`, `/learn`).
-- `dropped`: Intentionally omitted because it relies on Cursor-only infrastructure, model-config overrides, or sits outside `agy-pstack-next`'s composable kit.
+- `dropped`: Intentionally omitted because it relies on Cursor-only infrastructure, model-config overrides, or sits outside `pstack`'s composable kit.
 
 ### 2.1 Upstream Units
 
@@ -52,23 +53,23 @@ Dispositions:
 | `LICENSE` | `verbatim` | `LICENSE` | Identical MIT license text. |
 | `README.md` | `adapted` | `README.md` | Documents AGY Layer 1 + native `swarm` Layer 2 architecture, skill table, strict validation, and upstream SHA pin. |
 | `assets/` | `verbatim` | `assets/` | Shared plugin `logo.png`. |
-| `plugin.json` | `adapted` | `plugin.json` | Removes `$schema`, uses `agy-pstack-next` metadata, valid `logo`, and max 3 `suggestedPrompts`. |
-| `agents/comment-sicko.md` | `folded` | `rules/AGENTS.md` | Zero-slop comment audit folded into `rules/AGENTS.md#24` and `skills/pstack/SKILL.md` `deslop` gate. |
-| `agents/poteto-agent.md` | `superseded` | `skills/pstack/SKILL.md` | Replaced by Antigravity built-in `swarm` coordinator/worker model + `skills/pstack/references/swarm-contract.md`. |
+| `plugin.json` | `adapted` | `plugin.json` | Removes `$schema`, uses `pstack` plugin metadata (repo `pstack-ports/agy-pstack-next`), valid `logo`, and max 3 `suggestedPrompts`. |
+| `agents/comment-sicko.md` | `folded` | `rules/AGENTS.md` | Zero-slop comment audit folded into `rules/AGENTS.md#24` and `skills/poteto-mode/SKILL.md` `deslop` gate. |
+| `agents/poteto-agent.md` | `superseded` | `skills/poteto-mode/SKILL.md` | Replaced by Antigravity built-in `swarm` coordinator/worker model + `skills/poteto-mode/references/swarm-contract.md`. |
 | `automations/` | `dropped` | — | Cursor cloud automation templates (`benny`) have no 1:1 Antigravity plugin primitive. |
 | `docs/guide/` | `dropped` | — | Multi-page guide omitted to keep plugin footprint lean; user docs live in `README.md` and `SKILL.md` files. |
-| `docs/harness/` | `dropped` | — | Claude Code harness adapter omitted; `agy-pstack-next` targets Antigravity natively. |
+| `docs/harness/` | `dropped` | — | Claude Code harness adapter omitted; `pstack` targets Antigravity natively. |
 | `skills/architect/SKILL.md` | `folded` | `skills/crucible/SKILL.md` | Types-and-callers-first sketching folded into `/crucible` (`sketch` mode) and `rules/AGENTS.md#3`. |
 | `skills/arena/SKILL.md` | `folded` | `skills/crucible/SKILL.md` | Parallel prototypes + rubric + blind judging folded into `/crucible`; cross-vendor model routing replaced by orthogonal axes on session model. |
 | `skills/automate-me/SKILL.md` | `dropped` | — | Personal mode-skill generator outside the core engineering kit. |
-| `skills/benchmark-checklist/SKILL.md` | `folded` | `rules/AGENTS.md` | 7-point benchmark vetting folded into `rules/AGENTS.md#20` (`Explain the number`) and `/pstack` `hillclimb` shape. |
+| `skills/benchmark-checklist/SKILL.md` | `folded` | `rules/AGENTS.md` | 7-point benchmark vetting folded into `rules/AGENTS.md#20` (`Explain the number`) and `/poteto-mode` `hillclimb` shape. |
 | `skills/blast-radius/SKILL.md` | `folded` | `skills/interrogate/SKILL.md` | Multi-hop caller, schema, and rollout-skew proof ladder folded into `/interrogate` `blast` surface. |
 | `skills/bro/SKILL.md` | `adapted` | `skills/bro/SKILL.md` | `inline` tier: zero-side-effect jargon-free restatement, drops `disable-model-invocation`. |
 | `skills/correct/SKILL.md` | `folded` | `rules/AGENTS.md` | Mistake-class hierarchy (`architecture -> types -> lint/CI -> tests -> docs`) folded into `rules/AGENTS.md#23`. |
 | `skills/create-formal-verification-skill/SKILL.md` | `adapted` | `skills/create-formal-verification-skill/SKILL.md` | `swarm` tier: generates runtime-agnostic `.agents/skills/verify-<area>-formal/` via 3 `swarm` roles + `mktemp -d` + `/statechart` TLA+/Lean 4 reference. |
 | `skills/create-verification-skill/SKILL.md` | `adapted` | `skills/create-verification-skill/SKILL.md` | `swarm` tier: generates `.agents/skills/verify-<app>/` via 3 `swarm` roles, `mktemp -d`, `--port 0`, PID-scoped teardown. |
 | `skills/create-verification-skill/references/feature-map-example/` | `adapted` | `skills/create-verification-skill/references/feature-map-example/` | Example feature map updated for `mktemp -d`, `$RUN_DIR`, `--port 0`, and PID-scoped doctor checks. |
-| `skills/figure-it-out/SKILL.md` | `folded` | `skills/pstack/SKILL.md` | Large/ambiguous decomposition folded into `/pstack` `program` shape (`task.md` predicate, `share` de-risk probe). |
+| `skills/figure-it-out/SKILL.md` | `folded` | `skills/poteto-mode/SKILL.md` | Large/ambiguous decomposition folded into `/poteto-mode` `program` shape (`task.md` predicate, `share` de-risk probe). |
 | `skills/how/SKILL.md` | `folded` | `skills/understand/SKILL.md` | Mechanism walkthrough folded into `/understand` Mode A (`how`). |
 | `skills/in-your-own-words/SKILL.md` | `dropped` | — | Minimal 1-line playback prompt omitted from slash-skill surface. |
 | `skills/interrogate/SKILL.md` | `adapted` | `skills/interrogate/SKILL.md` | `swarm` tier: merges adversarial exploit hunting + blast-radius proof (`adv-logic`, `adv-boundary`, `blast`, `verifier`) on session model. |
@@ -77,14 +78,14 @@ Dispositions:
 | `skills/maintain-formal-verification-skill/SKILL.md` | `adapted` | `skills/maintain-formal-verification-skill/SKILL.md` | `swarm` tier: checks `.agents/skills/` only, isolates solver output to `mktemp -d`, gates edits via cold `verifier`. |
 | `skills/maintain-verification-skill/SKILL.md` | `adapted` | `skills/maintain-verification-skill/SKILL.md` | `swarm` tier: checks `.agents/skills/verify-*/`, parallel `inherit` source scouts + single `share` `live-driver` + `verifier` gate. |
 | `skills/make-bot-ui/SKILL.md` | `dropped` | — | Grok Bot webhook UI builder outside `agy` core workflows. |
-| `skills/no-comments/SKILL.md` | `folded` | `rules/AGENTS.md` | Comment hygiene folded into `rules/AGENTS.md#24` and `/pstack` `deslop` gate. |
+| `skills/no-comments/SKILL.md` | `folded` | `rules/AGENTS.md` | Comment hygiene folded into `rules/AGENTS.md#24` and `/poteto-mode` `deslop` gate. |
 | `skills/no-prose/SKILL.md` | `adapted` | `skills/no-prose/SKILL.md` | `dual` tier: audits agent-facing markdown inline or via `swarm` `share` replicates, drops `disable-model-invocation`, and inlines `eval.md` controls (`transcript.jsonl`, blinding, swapped A/B, verbosity, deterministic-first). |
 | `skills/poteto-help/SKILL.md` | `superseded` | `README.md` | Skill routing table covered by `README.md`, `plugin.json` `suggestedPrompts`, and `antigravity_guide`. |
 | `skills/poteto-help/references/` | `superseded` | `README.md` | Recipes and prompting guides omitted alongside `poteto-help`. |
-| `skills/poteto-mode/SKILL.md` | `folded` | `skills/pstack/SKILL.md` | Routing, verification gates, and single-model policy folded into `/pstack` + `rules/AGENTS.md`. |
-| `skills/poteto-mode/worker.md` | `folded` | `skills/pstack/references/swarm-contract.md` | Worker brief & PR hygiene distilled into `swarm-contract.md` Brief Contract and `/pstack` `ship` shape. |
+| `skills/poteto-mode/SKILL.md` | `adapted` | `skills/poteto-mode/SKILL.md` | `swarm` tier: unified Layer 2 coordinator (`/pstack:poteto-mode`, `/poteto-mode`) adapting upstream routing, verification gates, and single-model policy onto built-in `swarm`. |
+| `skills/poteto-mode/worker.md` | `folded` | `skills/poteto-mode/references/swarm-contract.md` | Worker brief & PR hygiene distilled into `swarm-contract.md` Brief Contract and `/poteto-mode` `ship` shape. |
 | `skills/poteto-mode/playbooks/eval.md` | `folded` | `skills/crucible/SKILL.md`, `skills/no-prose/SKILL.md` | Blind grading & sanitized labels folded into `/crucible` blind `judge`; full experimental controls inlined into `/no-prose` Step 3 and future ablation skills. |
-| `skills/poteto-mode/playbooks/` | `folded` | `skills/pstack/SKILL.md` | Remaining 21 task/workflow playbooks distilled into `/pstack`'s 5 shapes, `swarm-contract.md`, and `orchestrator-interop.md`. |
+| `skills/poteto-mode/playbooks/` | `folded` | `skills/poteto-mode/SKILL.md` | Remaining 21 task/workflow playbooks distilled into `/poteto-mode`'s 5 shapes, `swarm-contract.md`, and `orchestrator-interop.md`. |
 | `skills/poteto-mode/references/` | `dropped` | — | Cursor Bugbot triage (`bugbot-triage.md`) is Cursor-specific. |
 | `skills/poteto-mode/scripts/` | `dropped` | — | `bootstrap.ts`, `watch-pr`, and `worktree-audit.sh` omitted under zero-script coordinator architecture (`gh` + `git` directly). |
 | `skills/principle-attack-the-premise/` | `folded` | `rules/AGENTS.md` | Folded into `rules/AGENTS.md#17` (`Attack the premise`). |
@@ -119,10 +120,10 @@ Dispositions:
 | `skills/show-me-your-work/` | `dropped` | — | Decision-log TSV skill omitted from core engineering kit. |
 | `skills/statechart/SKILL.md` | `adapted` | `skills/statechart/SKILL.md` | `dual` tier: preserves full TLA+ & Lean 4 workflow, adds `swarm` vs embedded `mktemp -d` routing, drops `disable-model-invocation`. |
 | `skills/statechart/references/render.md` | `verbatim` | `skills/statechart/references/render.md` | Exact Pele `1.9.0` light/dark CSS for TLA+ `stateDiagram-v2` and Lean 4 `flowchart TD` (tested by `render.test.ts` & `lean-render.test.ts`). |
-| `skills/statechart/scripts/package.json` | `adapted` | `skills/statechart/scripts/package.json` | Only change vs upstream: `"name": "@agy-pstack-next/statechart"` (instead of `@cursor-skill/statechart`). |
+| `skills/statechart/scripts/package.json` | `adapted` | `skills/statechart/scripts/package.json` | Only change vs upstream: `"name": "@pstack/statechart"` (instead of `@cursor-skill/statechart`). |
 | `skills/statechart/scripts/` | `verbatim` | `skills/statechart/scripts/` | Exact TLA+ & Lean 4 compiler, `Extract.lean`, `janitor.ts`, `kill.ts`, corpus fixtures, and tests. |
-| `skills/swarm/SKILL.md` | `superseded` | `skills/pstack/references/swarm-contract.md` | Replaced by Antigravity built-in `<appDataDir>/builtin/skills/native_swarm/SKILL.md`. |
-| `skills/tdd/SKILL.md` | `folded` | `rules/AGENTS.md` | Failing-test-first rule folded into `rules/AGENTS.md#18` and `/pstack` `diagnose` shape. |
+| `skills/swarm/SKILL.md` | `superseded` | `skills/poteto-mode/references/swarm-contract.md` | Replaced by Antigravity built-in `<appDataDir>/builtin/skills/native_swarm/SKILL.md`. |
+| `skills/tdd/SKILL.md` | `folded` | `rules/AGENTS.md` | Failing-test-first rule folded into `rules/AGENTS.md#18` and `/poteto-mode` `diagnose` shape. |
 | `skills/teach/SKILL.md` | `folded` | `skills/understand/SKILL.md` | Socratic walkthrough folded into `/understand` Mode C (`teach`). |
 | `skills/technical-writing/SKILL.md` | `folded` | `rules/AGENTS.md` | Active-voice concise prose rules folded into `rules/AGENTS.md#24`. |
 | `skills/typescript-best-practices/SKILL.md` | `adapted` | `skills/typescript-best-practices/SKILL.md` | `dual` tier: drops Cursor `paths:` and `disable-model-invocation:`, links `rules/AGENTS.md`, adds `swarm` vs inline routing. |
@@ -136,9 +137,8 @@ Dispositions:
 |---|---|
 | `PORTING.md` | Live upstream-sync contract, refinement manifest, translation rules, and cold-sync runbook. |
 | `rules/AGENTS.md` | Always-loaded Layer 1 plugin rule encoding all 24 Pstack engineering & hygiene principles (`<= 24,000` bytes, zero YAML frontmatter). |
-| `skills/pstack/SKILL.md` | Unified Layer 2 swarm coordinator across `diagnose`, `build`, `hillclimb`, `program`, and `ship`. |
-| `skills/pstack/references/swarm-contract.md` | Built-in `native_swarm` + `swarm_pane` integration, Layer 1 embedded mode, `TARGET_CWD` anchoring, `share` isolation, and landing gate. |
-| `skills/pstack/references/orchestrator-interop.md` | Runtime fit guide and grounded handoff briefs across `/swarm`, `/boost`, and `/teamwork`. |
+| `skills/poteto-mode/references/swarm-contract.md` | Built-in `native_swarm` + `swarm_pane` integration, Layer 1 embedded mode, `TARGET_CWD` anchoring, `share` isolation, and landing gate. |
+| `skills/poteto-mode/references/orchestrator-interop.md` | Runtime fit guide and grounded handoff briefs across `/swarm`, `/boost`, and `/teamwork`. |
 | `skills/crucible/SKILL.md` | Orthogonal-axis `sketch`/`full` bakeoff, blind `judge`, and warm `fork` + `cherry-pick` synthesis. |
 | `skills/understand/SKILL.md` | Parallel `code`/`git`/`context` clue-sharing mesh with Mode A (`how`), Mode B (`why`), and Mode C (`teach`). |
 | `scripts/check-conformance.mjs` | Zero-dependency conformance checker validating manifest parity, upstream/local coverage, verbatim sync, and leak/drift bans. |
@@ -153,7 +153,7 @@ Every adapted or new downstream file must satisfy all invariants checked by [`sc
 
 1. **Manifest (`plugin.json`):** Allowed top-level keys only (`name`, `displayName`, `version`, `description`, `author`, `homepage`, `repository`, `logo`, `suggestedPrompts`, `disabled`). No `$schema` or unknown keys; `name` is kebab-case; `version` is semver; `logo` resolves to a local image; `suggestedPrompts` has 1–3 strings.
 2. **Plugin Rule (`rules/AGENTS.md`):** Must exist, start with plain Markdown (no YAML `---` frontmatter), and stay `<= 24,000` bytes.
-3. **Skill Frontmatter (`skills/*/SKILL.md`):** Must contain YAML `name` matching directory name and non-empty `description` naming `/agy-pstack-next:<skill>` and `/<skill>`. Must NOT use Cursor/unsupported keys (`paths`, `disable-model-invocation`, `alwaysApply`, `globs`).
+3. **Skill Frontmatter (`skills/*/SKILL.md`):** Must contain YAML `name` matching directory name and non-empty `description` naming `/pstack:<skill>` and `/<skill>`. Must NOT use Cursor/unsupported keys (`paths`, `disable-model-invocation`, `alwaysApply`, `globs`).
 4. **Native-Swarm & Non-Swarm Purity:**
    - Multi-agent skills (`swarm` and `dual` tiers) MUST route through built-in `swarm` and link `swarm-contract.md`.
    - `swarm-contract.md` MUST preserve `<appDataDir>/builtin/skills/native_swarm/SKILL.md`, `Embedded & Non-Swarm Contexts`, `(orchestrator-interop.md)`, and `swarm_pane` gating.
@@ -163,7 +163,7 @@ Every adapted or new downstream file must satisfy all invariants checked by [`sc
    - `swarm` tier: links `swarm-contract.md` and executes via `swarm` workers.
    - `dual` tier: links `swarm-contract.md` for broad App/CLI multi-agent work AND specifies inline execution without spawning a nested `swarm` when invoked in `/boost`, `/teamwork`, an IDE extension, an active worker, or a single-file/single-model task.
    - `inline` tier: contains the exact sentence `Never spawn swarm workers, write files, or edit the repository.` and never calls `swarm{action:`.
-6. **Layout & Links:** No legacy paths (`.antigravity-plugin`, `.cursor-plugin`, `.cursor`, `hooks.json`, `hooks`, `roles`, `agents`, `automations`, `docs`, `skills/verify-gen`, `skills/pstack/references/principles.md`); `scripts/` inside `skills/` is permitted ONLY at `skills/statechart/scripts`; executable bits preserved on `skills/statechart/scripts/statechart` and `scripts/check-conformance.mjs`; zero broken relative Markdown links.
+6. **Layout & Links:** No legacy paths (`.antigravity-plugin`, `.cursor-plugin`, `.cursor`, `hooks.json`, `hooks`, `roles`, `agents`, `automations`, `docs`, `skills/verify-gen`, `skills/pstack`, `skills/poteto-mode/references/principles.md`); `scripts/` inside `skills/` is permitted ONLY at `skills/statechart/scripts`; executable bits preserved on `skills/statechart/scripts/statechart` and `scripts/check-conformance.mjs`; zero broken relative Markdown links.
 
 ### Cursor -> AGY Substitution Table
 
@@ -176,10 +176,10 @@ Every adapted or new downstream file must satisfy all invariants checked by [`sc
 | `AskQuestion` | `ask_question` | `CURSOR_TOOL_LEAK` |
 | `SendMessage`, `TeamCreate` | `post_message{text: "@<name> ..."}`, `swarm{action: "add"}` | `CURSOR_TOOL_LEAK` |
 | `disable-model-invocation: true`, `paths: [...]`, `alwaysApply`, `globs` | Remove from frontmatter | `UNSUPPORTED_FRONTMATTER` |
-| `@cursor-skill/<name>` | `@agy-pstack-next/<name>` | `CURSOR_PKG_LEAK` |
+| `@cursor-skill/<name>` | `@pstack/<name>` | `CURSOR_PKG_LEAK` |
 | `claude-opus-*`, `claude-fable-*`, `gemini-4-*`, `gpt-5*`, `inherit-parent` | Omit `model` (inherit session model unless user asks) | `MODEL_SLUG_LEAK` |
 | `another vendor`, `vendor other than`, `cross-vendor`, `cross-family` | Blind single-model judge on anonymized labels / orthogonal axes | `SWARM_OVERRIDE_DRIFT` |
-| `principle-*`, `/poteto-mode`, `/arena`, `/blast-radius`, `/how`, `/why`, `/teach`, `Comment Sicko` | `rules/AGENTS.md` rule number or `/pstack`, `/crucible`, `/interrogate`, `/understand` | `UPSTREAM_SKILL_LEAK` |
+| `principle-*`, `/poteto-help`, `/arena`, `/blast-radius`, `/how`, `/why`, `/teach`, `Comment Sicko` | `rules/AGENTS.md` rule number or `/poteto-mode`, `/crucible`, `/interrogate`, `/understand` | `UPSTREAM_SKILL_LEAK` |
 | `invoke_subagent`, `run_workflow`, `subagent` in `skills/` | Built-in `swarm` workers (or inline for `inline`/`dual` single-unit tasks) | `NON_SWARM_DELEGATION_LEAK` |
 | `$$`, `/tmp/<static>`, `pkill`, `killall` | `mktemp -d "${TMPDIR:-/tmp}/<prefix>-XXXXXX"`, `--port 0`, recorded PIDs / `tmux -L` | `swarm-contract.md` |
 
@@ -187,7 +187,7 @@ Every adapted or new downstream file must satisfy all invariants checked by [`sc
 
 ## 4. Cold-Sync Operational Runbook (Zero-Ambiguity Procedure)
 
-Follow Steps 0–4 sequentially whenever syncing `agy-pstack-next` to a newer upstream `cursor/plugins/pstack` commit `TARGET_SHA`.
+Follow Steps 0–4 sequentially whenever syncing `pstack` (`pstack-ports/agy-pstack-next`) to a newer upstream `cursor/plugins/pstack` commit `TARGET_SHA`.
 
 ### Step 0: Fetch Upstream Delta
 1. Read `upstream.lastPstackCommit` (`BASE_SHA`) from the JSON manifest in Section 6.
@@ -225,12 +225,12 @@ Classify every changed or added upstream file under `pstack/` in order:
    - `folded` -> Route into the exact `target` file(s) listed in `upstreamUnits` in Step 2C:
      - `skills/principle-*` -> `rules/AGENTS.md` (matching `#1`–`#23`).
      - `skills/poteto-mode/playbooks/eval.md` -> inline its full experimental-control set into `skills/no-prose/SKILL.md` (Step 3) and any future ablation/eval skill using AGY native `swarm` (`workspace: "share"`) and `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (preregistration, negative-control tasks, baseline piloting for ceiling/floor effects, `k >= 2` replicate spread / noise-inconclusive call, blinding + zero meta-leakage, transcript adherence/contamination audit + intention-to-treat reporting, deterministic-first checks, single-scale blind `judge` without `read_board{since: 0}`, swapped A/B passes counting flips as ties, verbosity-bias checks, and blinded baseline-vs-variant pairs); also fold general blind-judging hygiene (deterministic-first, swapped A/B order, verbosity check) into `skills/crucible/SKILL.md` Phase 3 if absent.
-     - `skills/poteto-mode/playbooks/*` (non-eval), `skills/figure-it-out/`, `skills/poteto-mode/SKILL.md` -> `skills/pstack/SKILL.md`.
-     - `skills/poteto-mode/worker.md` -> `skills/pstack/references/swarm-contract.md`.
+     - `skills/poteto-mode/playbooks/*` (non-eval), `skills/figure-it-out/` -> `skills/poteto-mode/SKILL.md` (`skills/poteto-mode/SKILL.md` itself is `adapted`).
+     - `skills/poteto-mode/worker.md` -> `skills/poteto-mode/references/swarm-contract.md`.
      - `skills/architect/`, `skills/arena/` -> `skills/crucible/SKILL.md`.
      - `skills/blast-radius/` -> `skills/interrogate/SKILL.md`.
      - `skills/how/`, `skills/why/`, `skills/teach/` -> `skills/understand/SKILL.md`.
-     - `skills/no-comments/`, `skills/unslop/`, `skills/technical-writing/`, `agents/comment-sicko.md`, `skills/benchmark-checklist/`, `skills/correct/`, `skills/tdd/` -> `rules/AGENTS.md` / `skills/pstack/SKILL.md`.
+     - `skills/no-comments/`, `skills/unslop/`, `skills/technical-writing/`, `agents/comment-sicko.md`, `skills/benchmark-checklist/`, `skills/correct/`, `skills/tdd/` -> `rules/AGENTS.md` / `skills/poteto-mode/SKILL.md`.
 2. **New upstream path not yet in `upstreamUnits`:**
    - **Escalation Trigger (STOP & escalate):** Only stop if the upstream artifact introduces a genuinely new Antigravity plugin component type (`hooks.json`, `mcp_config.json`, `agents/*.md`, sidecar), adds runtime scripts outside `skills/statechart/scripts/`, or conflicts with built-in `native_swarm` invariants.
    - **If under `docs/`, `automations/`, `agents/`, `skills/poteto-help/`, or Cursor-specific config (`setup-pstack`, `recall`, `reflect`, `make-bot-ui`, `ketchup*`, `automate-me`, `sharpen`, `in-your-own-words`, `show-me-your-work`):** classify `dropped` (or `superseded`).
@@ -244,7 +244,7 @@ Classify every changed or added upstream file under `pstack/` in order:
 3. **Deleted upstream path:** If removed upstream inside a `verbatim` directory, delete the stale local file (enforced by `VERBATIM_DRIFT`); if an entire `upstreamUnits` key is now empty, delete obsolete downstream files and remove the stale `upstreamUnits` entry so `STALE_UPSTREAM_UNIT` stays clean.
 
 ### Step 2: Apply Per-Class Transforms
-- **2A (`verbatim` & `package.json`):** Sync directories with deletion parity from `$SNAPSHOT_DIR/pstack/...` (e.g. `rsync -a --delete --exclude node_modules --exclude package.json` for `skills/statechart/scripts/`). Sync `skills/statechart/scripts/package.json` from upstream keeping all fields (`scripts`, `devDependencies`, `type`, `private`) identical and overriding only `"name": "@agy-pstack-next/statechart"` (enforced by `PACKAGE_JSON_DRIFT`). Keep `chmod +x skills/statechart/scripts/statechart`. If `skills/statechart/scripts/run.ts` changes `TLC_TOOL` (`tla2tools` version/sha256) or `JAVA_TOOL` (`java@temurin-<major>`), update `.github/workflows/ci.yml` to match (enforced by `CI_TOOLCHAIN_DRIFT`).
+- **2A (`verbatim` & `package.json`):** Sync directories with deletion parity from `$SNAPSHOT_DIR/pstack/...` (e.g. `rsync -a --delete --exclude node_modules --exclude package.json` for `skills/statechart/scripts/`). Sync `skills/statechart/scripts/package.json` from upstream keeping all fields (`scripts`, `devDependencies`, `type`, `private`) identical and overriding only `"name": "@pstack/statechart"` (enforced by `PACKAGE_JSON_DRIFT`). Keep `chmod +x skills/statechart/scripts/statechart`. If `skills/statechart/scripts/run.ts` changes `TLC_TOOL` (`tla2tools` version/sha256) or `JAVA_TOOL` (`java@temurin-<major>`), update `.github/workflows/ci.yml` to match (enforced by `CI_TOOLCHAIN_DRIFT`).
 - **2B (`adapted`):** Rewrite markdown/JSON applying every rule in Section 3 and the Substitution Table. Verify zero Cursor paths, Cursor tool names, model slugs, cross-vendor judging overrides, `disable-model-invocation`/`paths` frontmatter, or `invoke_subagent`/`run_workflow`/`subagent` leaks.
 - **2C (`folded`):** Update the canonical downstream target(s) cleanly without duplicating existing prose (`rules/AGENTS.md` stays `<= 24,000` bytes).
 - **2D (`dropped` / `superseded`):** Update only `PORTING.md` tables and Section 6 manifest if a new upstream path appeared.
@@ -270,7 +270,7 @@ Classify every changed or added upstream file under `pstack/` in order:
    trap 'rm -rf "$AGY_HOME"' EXIT
    HOME="$AGY_HOME" agy plugin validate --strict --json .
    HOME="$AGY_HOME" agy plugin install .
-   HOME="$AGY_HOME" agy plugin validate --strict --json "$AGY_HOME/.gemini/config/plugins/agy-pstack-next"
+   HOME="$AGY_HOME" agy plugin validate --strict --json "$AGY_HOME/.gemini/config/plugins/pstack"
    HOME="$AGY_HOME" agy plugin list --json > "$AGY_HOME/plugins.json"
    node scripts/check-conformance.mjs --upstream "$SNAPSHOT_DIR/pstack" --plugins-json "$AGY_HOME/plugins.json" --json
    ```
@@ -322,7 +322,8 @@ Classify every changed or added upstream file under `pstack/` in order:
     "automations",
     "docs",
     "skills/verify-gen",
-    "skills/pstack/references/principles.md"
+    "skills/pstack",
+    "skills/poteto-mode/references/principles.md"
   ],
   "allowedSkillScriptsDirs": [
     "skills/statechart/scripts"
@@ -340,7 +341,7 @@ Classify every changed or added upstream file under `pstack/` in order:
     "maintain-formal-verification-skill": { "tier": "swarm" },
     "maintain-verification-skill": { "tier": "swarm" },
     "no-prose": { "tier": "dual" },
-    "pstack": { "tier": "swarm" },
+    "poteto-mode": { "tier": "swarm" },
     "reframe": { "tier": "inline" },
     "statechart": { "tier": "dual" },
     "typescript-best-practices": { "tier": "dual" },
@@ -354,7 +355,7 @@ Classify every changed or added upstream file under `pstack/` in order:
     "assets/": { "disposition": "verbatim", "target": "assets/" },
     "plugin.json": { "disposition": "adapted", "target": "plugin.json" },
     "agents/comment-sicko.md": { "disposition": "folded", "target": "rules/AGENTS.md" },
-    "agents/poteto-agent.md": { "disposition": "superseded", "target": "skills/pstack/SKILL.md" },
+    "agents/poteto-agent.md": { "disposition": "superseded", "target": "skills/poteto-mode/SKILL.md" },
     "automations/": { "disposition": "dropped", "target": null },
     "docs/guide/": { "disposition": "dropped", "target": null },
     "docs/harness/": { "disposition": "dropped", "target": null },
@@ -368,7 +369,7 @@ Classify every changed or added upstream file under `pstack/` in order:
     "skills/create-formal-verification-skill/SKILL.md": { "disposition": "adapted", "target": "skills/create-formal-verification-skill/SKILL.md" },
     "skills/create-verification-skill/SKILL.md": { "disposition": "adapted", "target": "skills/create-verification-skill/SKILL.md" },
     "skills/create-verification-skill/references/feature-map-example/": { "disposition": "adapted", "target": "skills/create-verification-skill/references/feature-map-example/" },
-    "skills/figure-it-out/SKILL.md": { "disposition": "folded", "target": "skills/pstack/SKILL.md" },
+    "skills/figure-it-out/SKILL.md": { "disposition": "folded", "target": "skills/poteto-mode/SKILL.md" },
     "skills/how/SKILL.md": { "disposition": "folded", "target": "skills/understand/SKILL.md" },
     "skills/in-your-own-words/SKILL.md": { "disposition": "dropped", "target": null },
     "skills/interrogate/SKILL.md": { "disposition": "adapted", "target": "skills/interrogate/SKILL.md" },
@@ -381,10 +382,10 @@ Classify every changed or added upstream file under `pstack/` in order:
     "skills/no-prose/SKILL.md": { "disposition": "adapted", "target": "skills/no-prose/SKILL.md" },
     "skills/poteto-help/SKILL.md": { "disposition": "superseded", "target": "README.md" },
     "skills/poteto-help/references/": { "disposition": "superseded", "target": "README.md" },
-    "skills/poteto-mode/SKILL.md": { "disposition": "folded", "target": "skills/pstack/SKILL.md" },
-    "skills/poteto-mode/worker.md": { "disposition": "folded", "target": "skills/pstack/references/swarm-contract.md" },
+    "skills/poteto-mode/SKILL.md": { "disposition": "adapted", "target": "skills/poteto-mode/SKILL.md" },
+    "skills/poteto-mode/worker.md": { "disposition": "folded", "target": "skills/poteto-mode/references/swarm-contract.md" },
     "skills/poteto-mode/playbooks/eval.md": { "disposition": "folded", "target": ["skills/crucible/SKILL.md", "skills/no-prose/SKILL.md"] },
-    "skills/poteto-mode/playbooks/": { "disposition": "folded", "target": "skills/pstack/SKILL.md" },
+    "skills/poteto-mode/playbooks/": { "disposition": "folded", "target": "skills/poteto-mode/SKILL.md" },
     "skills/poteto-mode/references/": { "disposition": "dropped", "target": null },
     "skills/poteto-mode/scripts/": { "disposition": "dropped", "target": null },
     "skills/principle-attack-the-premise/": { "disposition": "folded", "target": "rules/AGENTS.md" },
@@ -421,7 +422,7 @@ Classify every changed or added upstream file under `pstack/` in order:
     "skills/statechart/references/render.md": { "disposition": "verbatim", "target": "skills/statechart/references/render.md" },
     "skills/statechart/scripts/package.json": { "disposition": "adapted", "target": "skills/statechart/scripts/package.json" },
     "skills/statechart/scripts/": { "disposition": "verbatim", "target": "skills/statechart/scripts/" },
-    "skills/swarm/SKILL.md": { "disposition": "superseded", "target": "skills/pstack/references/swarm-contract.md" },
+    "skills/swarm/SKILL.md": { "disposition": "superseded", "target": "skills/poteto-mode/references/swarm-contract.md" },
     "skills/tdd/SKILL.md": { "disposition": "folded", "target": "rules/AGENTS.md" },
     "skills/teach/SKILL.md": { "disposition": "folded", "target": "skills/understand/SKILL.md" },
     "skills/technical-writing/SKILL.md": { "disposition": "folded", "target": "rules/AGENTS.md" },
@@ -433,9 +434,8 @@ Classify every changed or added upstream file under `pstack/` in order:
   "localUnits": [
     "PORTING.md",
     "rules/AGENTS.md",
-    "skills/pstack/SKILL.md",
-    "skills/pstack/references/swarm-contract.md",
-    "skills/pstack/references/orchestrator-interop.md",
+    "skills/poteto-mode/references/swarm-contract.md",
+    "skills/poteto-mode/references/orchestrator-interop.md",
     "skills/crucible/SKILL.md",
     "skills/understand/SKILL.md",
     "scripts/check-conformance.mjs",

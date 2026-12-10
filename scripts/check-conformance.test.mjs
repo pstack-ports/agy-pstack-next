@@ -64,7 +64,7 @@ const faultCases = [
     name: "02: ~/.cursor/rules/pstack-models.mdc leak",
     code: "CURSOR_PATH_LEAK",
     inject: (root) =>
-      mutateFile(root, "skills/pstack/SKILL.md", (s) => `${s}\nRead ~/.cursor/rules/pstack-models.mdc first.\n`),
+      mutateFile(root, "skills/poteto-mode/SKILL.md", (s) => `${s}\nRead ~/.cursor/rules/pstack-models.mdc first.\n`),
   },
   {
     name: "03: agent-transcripts/ Cursor path leak",
@@ -103,14 +103,14 @@ const faultCases = [
     code: "CURSOR_PKG_LEAK",
     inject: (root) =>
       mutateFile(root, "skills/statechart/scripts/package.json", (s) =>
-        s.replace("@agy-pstack-next/statechart", "@cursor-skill/statechart"),
+        s.replace("@pstack/statechart", "@cursor-skill/statechart"),
       ),
   },
   {
-    name: "09: upstream /poteto-mode and principle-* skill leak",
+    name: "09: upstream /poteto-help and principle-* skill leak",
     code: "UPSTREAM_SKILL_LEAK",
     inject: (root) =>
-      mutateFile(root, "skills/pstack/SKILL.md", (s) => `${s}\nApply principle-boundary-discipline inside /poteto-mode.\n`),
+      mutateFile(root, "skills/poteto-mode/SKILL.md", (s) => `${s}\nApply principle-boundary-discipline inside /poteto-help.\n`),
   },
   {
     name: "10: hardcoded model slug leak",
@@ -134,7 +134,7 @@ const faultCases = [
     name: "13: missing native_swarm fallback in swarm-contract.md",
     code: "SWARM_CONTRACT_INVARIANT",
     inject: (root) =>
-      mutateFile(root, "skills/pstack/references/swarm-contract.md", (s) =>
+      mutateFile(root, "skills/poteto-mode/references/swarm-contract.md", (s) =>
         s.replace("<appDataDir>/builtin/skills/native_swarm/SKILL.md", "builtin-swarm.md"),
       ),
   },
@@ -142,7 +142,7 @@ const faultCases = [
     name: "14: missing Embedded & Non-Swarm Contexts in swarm-contract.md",
     code: "SWARM_CONTRACT_INVARIANT",
     inject: (root) =>
-      mutateFile(root, "skills/pstack/references/swarm-contract.md", (s) =>
+      mutateFile(root, "skills/poteto-mode/references/swarm-contract.md", (s) =>
         s.replace("Embedded & Non-Swarm Contexts", "Single-Agent Mode"),
       ),
   },
@@ -151,7 +151,7 @@ const faultCases = [
     code: "SKILL_TIER_CONTRACT",
     inject: (root) =>
       mutateFile(root, "skills/interrogate/SKILL.md", (s) =>
-        s.replaceAll("../pstack/references/swarm-contract.md", "../pstack/references/orchestrator-interop.md"),
+        s.replaceAll("../poteto-mode/references/swarm-contract.md", "../poteto-mode/references/orchestrator-interop.md"),
       ),
   },
   {
@@ -194,7 +194,7 @@ const faultCases = [
     name: "21: broken relative markdown link",
     code: "BROKEN_LINK",
     inject: (root) =>
-      mutateFile(root, "skills/pstack/SKILL.md", (s) => `${s}\nSee [missing](./does-not-exist.md).\n`),
+      mutateFile(root, "skills/poteto-mode/SKILL.md", (s) => `${s}\nSee [missing](./does-not-exist.md).\n`),
   },
   {
     name: "22: unmapped local file",
@@ -232,7 +232,7 @@ const faultCases = [
     name: "26: ~/.claude/ path leak",
     code: "CURSOR_PATH_LEAK",
     inject: (root) =>
-      mutateFile(root, "skills/pstack/SKILL.md", (s) => `${s}\nWrite ~/.claude/rules/pstack-models.md.\n`),
+      mutateFile(root, "skills/poteto-mode/SKILL.md", (s) => `${s}\nWrite ~/.claude/rules/pstack-models.md.\n`),
   },
   {
     name: "27: PORTING.md Section 2.2 table vs localUnits drift",
@@ -247,10 +247,10 @@ const faultCases = [
       mutateFile(root, "PORTING.md", (s) => s.replace(/\| Downstream version \| `[^`]+`/, "| Downstream version | `0.0.0`")),
   },
   {
-    name: "29: SKILL.md description missing /agy-pstack-next:<skill> slash name",
+    name: "29: SKILL.md description missing /pstack:<skill> slash name",
     code: "SKILL_FRONTMATTER",
     inject: (root) =>
-      mutateFile(root, "skills/no-prose/SKILL.md", (s) => s.replace("/agy-pstack-next:no-prose", "/no-prose")),
+      mutateFile(root, "skills/no-prose/SKILL.md", (s) => s.replace("/pstack:no-prose", "/no-prose")),
   },
   {
     name: "30: dual-tier skill missing inline-without-nested-swarm guard",
@@ -300,7 +300,7 @@ const faultCases = [
     name: "35: CLAUDE.md leaked outside allowed repo-audit skill",
     code: "CURSOR_PATH_LEAK",
     inject: (root) =>
-      mutateFile(root, "skills/pstack/SKILL.md", (s) => `${s}\nAlways update CLAUDE.md.\n`),
+      mutateFile(root, "skills/poteto-mode/SKILL.md", (s) => `${s}\nAlways update CLAUDE.md.\n`),
   },
   {
     name: "36: dynamically banned dropped upstream skill leaked in skills/",
@@ -317,7 +317,7 @@ const faultCases = [
             '    "skills/future-dropped/SKILL.md": { "disposition": "dropped", "target": null },\n    "skills/why/SKILL.md":',
           ),
       );
-      mutateFile(root, "skills/pstack/SKILL.md", (s) => `${s}\nDelegate to /future-dropped.\n`);
+      mutateFile(root, "skills/poteto-mode/SKILL.md", (s) => `${s}\nDelegate to /future-dropped.\n`);
     },
   },
 ];
@@ -327,7 +327,7 @@ function makeSynthUpstream(root, tmp) {
   mkdirSync(upSynth, { recursive: true });
   cpSync(path.join(root, "skills/statechart/scripts"), path.join(upSynth, "skills/statechart/scripts"), { recursive: true });
   mutateFile(upSynth, "skills/statechart/scripts/package.json", (s) =>
-    s.replace("@agy-pstack-next/statechart", "@cursor-skill/statechart"),
+    s.replace("@pstack/statechart", "@cursor-skill/statechart"),
   );
   cpSync(path.join(root, "skills/statechart/references"), path.join(upSynth, "skills/statechart/references"), { recursive: true });
   writeFileSync(path.join(upSynth, ".gitignore"), readFileSync(path.join(root, ".gitignore")));

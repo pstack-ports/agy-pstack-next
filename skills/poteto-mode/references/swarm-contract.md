@@ -1,6 +1,6 @@
 # Pstack Built-in `swarm` Contract
 
-Multi-agent technical workflows in `agy-pstack-next` run through Antigravity's built-in `swarm`, while portable Layer 1 skills and generated `.agents/skills/verify-*` gates run inline in embedded or non-swarm contexts.
+Multi-agent technical workflows in `pstack` run through Antigravity's built-in `swarm`, while portable Layer 1 skills and generated `.agents/skills/verify-*` gates run inline in embedded or non-swarm contexts.
 
 ## 1. Built-in `swarm` First (Zero Overrides)
 

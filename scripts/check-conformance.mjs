@@ -69,7 +69,7 @@ function buildUpstreamSkillLeakRe(manifest) {
     }
   }
   const slashAlt = [...bannedSlashes].sort((a, b) => b.length - a.length).join("|");
-  const bareLegacy = "poteto-mode|poteto-help|poteto-agent|comment-sicko|Comment Sicko|setup-pstack|principle-[a-z-]+";
+  const bareLegacy = "poteto-help|poteto-agent|comment-sicko|Comment Sicko|setup-pstack|principle-[a-z-]+";
   const pattern = slashAlt ? `\\/(?:${slashAlt})\\b|\\b(?:${bareLegacy})\\b` : `\\b(?:${bareLegacy})\\b`;
   return new RegExp(pattern, "g");
 }
@@ -207,7 +207,7 @@ function sanitizeForLeakScan(relPath, text, manifest) {
     const pinUrlRe = new RegExp(`https://github\\.com/cursor/plugins/tree/${sha}/pstack`, "g");
     return text.replace(pinUrlRe, "UPSTREAM_PIN_URL");
   }
-  if (relPath === "skills/pstack/references/swarm-contract.md") {
+  if (relPath === "skills/poteto-mode/references/swarm-contract.md") {
     return text
       .replace(/\(built-in `swarm` sets `disable-model-invocation: true`\)/g, "(built-in swarm is hidden)")
       .replace(/Never bypass `swarm` with `invoke_subagent` or `run_workflow`[^\n.]*\./g, "Never bypass swarm.");
@@ -450,6 +450,7 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     });
   }
 
+  const pluginName = pluginJson?.name ?? "pstack";
   for (const dir of actualSkills) {
     const relSkill = `skills/${dir}/SKILL.md`;
     const skillPath = join(root, relSkill);
@@ -472,11 +473,11 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     const desc = (descBlock?.[1] ?? descBlock?.[2] ?? "").replace(/\s+/g, " ").trim();
     if (!desc) {
       push({ code: "SKILL_FRONTMATTER", file: relSkill, detail: "Missing description" });
-    } else if (!desc.includes(`/agy-pstack-next:${dir}`) || !desc.includes(`/${dir}`)) {
+    } else if (!desc.includes(`/${pluginName}:${dir}`) || !desc.includes(`/${dir}`)) {
       push({
         code: "SKILL_FRONTMATTER",
         file: relSkill,
-        detail: `description must name /agy-pstack-next:${dir} and /${dir}`,
+        detail: `description must name /${pluginName}:${dir} and /${dir}`,
       });
     }
     const badFm = fm.match(UNSUPPORTED_FM_KEYS);
@@ -485,7 +486,7 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     }
 
     const tier = manifest.skills[dir]?.tier;
-    const expectedRef = dir === "pstack" ? "references/swarm-contract.md" : "../pstack/references/swarm-contract.md";
+    const expectedRef = dir === "poteto-mode" ? "references/swarm-contract.md" : "../poteto-mode/references/swarm-contract.md";
     if (tier === "swarm") {
       if (!content.includes(`(${expectedRef})`)) {
         push({ code: "SKILL_TIER_CONTRACT", file: relSkill, detail: `Swarm skill must link (${expectedRef})` });
@@ -518,7 +519,7 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
   }
 
   // 7. Swarm contract & interop invariants
-  const swarmContractRel = "skills/pstack/references/swarm-contract.md";
+  const swarmContractRel = "skills/poteto-mode/references/swarm-contract.md";
   const swarmContractPath = join(root, swarmContractRel);
   if (!existsSync(swarmContractPath)) {
     push({ code: "SWARM_CONTRACT_INVARIANT", file: swarmContractRel, detail: "Missing swarm-contract.md" });
@@ -535,9 +536,9 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
       }
     }
   }
-  const pstackSkillPath = join(root, "skills/pstack/SKILL.md");
+  const pstackSkillPath = join(root, "skills/poteto-mode/SKILL.md");
   if (existsSync(pstackSkillPath) && !readFileSync(pstackSkillPath, "utf8").includes("references/orchestrator-interop.md")) {
-    push({ code: "SWARM_CONTRACT_INVARIANT", file: "skills/pstack/SKILL.md", detail: "Must reference references/orchestrator-interop.md" });
+    push({ code: "SWARM_CONTRACT_INVARIANT", file: "skills/poteto-mode/SKILL.md", detail: "Must reference references/orchestrator-interop.md" });
   }
 
   // 8. Broken relative links across markdown files
@@ -716,14 +717,15 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
       try {
         const upPkg = JSON.parse(readFileSync(upPkgPath, "utf8"));
         const loPkg = JSON.parse(readFileSync(loPkgPath, "utf8"));
-        if (loPkg.name !== "@agy-pstack-next/statechart") {
+        const expectedPkgName = `@${pluginJson?.name ?? "pstack"}/statechart`;
+        if (loPkg.name !== expectedPkgName) {
           push({
             code: "PACKAGE_JSON_DRIFT",
             file: pkgRel,
-            detail: `Expected name "@agy-pstack-next/statechart", got "${loPkg.name}"`,
+            detail: `Expected name "${expectedPkgName}", got "${loPkg.name}"`,
           });
         } else {
-          const expectedPkg = canonicalJson({ ...upPkg, name: "@agy-pstack-next/statechart" });
+          const expectedPkg = canonicalJson({ ...upPkg, name: expectedPkgName });
           if (JSON.stringify(expectedPkg) !== JSON.stringify(canonicalJson(loPkg))) {
             push({
               code: "PACKAGE_JSON_DRIFT",

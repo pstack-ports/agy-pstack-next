@@ -3,13 +3,13 @@ name: interrogate
 description: >-
   Break a diff or design with executable failing reproductions in isolated share
   worktrees and prove transitive caller, wire-schema, and mixed-version rollout
-  safety. Use for /agy-pstack-next:interrogate, /interrogate, "break this",
+  safety. Use for /pstack:interrogate, /interrogate, "break this",
   "adversarial review", "stress test this diff", or "blast radius".
 ---
 
 # Interrogate
 
-Follow built-in `swarm` and [`../pstack/references/swarm-contract.md`](../pstack/references/swarm-contract.md) to break a change or design with executed reproductions and prove transitive caller, wire-schema, and rollout safety without modifying `TARGET_CWD`.
+Follow built-in `swarm` and [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md) to break a change or design with executed reproductions and prove transitive caller, wire-schema, and rollout safety without modifying `TARGET_CWD`.
 
 ## Phase 1. Lock Scope, Intent & Primary Safety Fact
 

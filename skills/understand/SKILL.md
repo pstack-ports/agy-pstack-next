@@ -4,13 +4,13 @@ description: >-
   Explain how a subsystem works today (how), trace why it is shaped that way
   across git, PRs, tickets, and docs under strict epistemic confidence tiers
   (why), or walk through it interactively (teach), with warm fork handoff into
-  implementation. Use for /agy-pstack-next:understand, /understand, "how does X
+  implementation. Use for /pstack:understand, /understand, "how does X
   work", "why is X shaped this way", or "teach me X".
 ---
 
 # Understand
 
-Answer single-file questions resolvable in 1–2 quick read-only lookups inline. Otherwise follow built-in `swarm` and [`../pstack/references/swarm-contract.md`](../pstack/references/swarm-contract.md) to build a grounded model of `TARGET_CWD`.
+Answer single-file questions resolvable in 1–2 quick read-only lookups inline. Otherwise follow built-in `swarm` and [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md) to build a grounded model of `TARGET_CWD`.
 
 ## 1. Parallel Clue-Sharing Mesh (`workspace: "inherit"`)
 
@@ -36,4 +36,4 @@ Code shows what runs today, never author intent. Defeat **sycophancy** (treat us
 
 ## 3. Warm `fork` Handoff or Clean Finish
 
-When chained inside [`/pstack`](../pstack/SKILL.md) or when implementation follows, keep `code` in `waiting`, retire other scouts, and branch the author via `swarm{action: "add", name: "fix", workspace: "share", fork: "code", brief: "..."}`. When standalone `/understand` finishes, retire all task scouts per built-in `swarm` before replying.
+When chained inside [`/poteto-mode`](../poteto-mode/SKILL.md) or when implementation follows, keep `code` in `waiting`, retire other scouts, and branch the author via `swarm{action: "add", name: "fix", workspace: "share", fork: "code", brief: "..."}`. When standalone `/understand` finishes, retire all task scouts per built-in `swarm` before replying.

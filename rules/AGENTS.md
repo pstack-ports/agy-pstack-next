@@ -43,7 +43,7 @@ Screen designs and diffs against these eight traps (assume the next contributor 
 
 ## 4. Swarm Delegation & Code/Prose Hygiene
 
-21. **Guard the context window.** Keep bulk file sweeps, log parsing, and raw test dumps inside delegated workers or subagents; in `/swarm`, post concise board summaries citing `#seq` and spill >4 KB reports to scratch files per [`swarm-contract.md`](../skills/pstack/references/swarm-contract.md).
+21. **Guard the context window.** Keep bulk file sweeps, log parsing, and raw test dumps inside delegated workers or subagents; in `/swarm`, post concise board summaries citing `#seq` and spill >4 KB reports to scratch files per [`swarm-contract.md`](../skills/poteto-mode/references/swarm-contract.md).
 22. **Never block on reversible work.** Settle empirical technical questions by running probes or prototypes rather than asking the user. Pause only for genuine product-taste choices or irreversible external actions (`git push`, opening PRs, deploys, destructive deletes).
 23. **Encode lessons in structure.** Turn recurring mistakes into static types, linter checks, verification harnesses, or CI gates instead of adding more prompt prose (pair with `/learn` when capturing user preferences).
 24. **Zero-slop comment & prose hygiene.**
