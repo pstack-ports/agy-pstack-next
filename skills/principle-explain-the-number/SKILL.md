@@ -2,6 +2,7 @@
 name: principle-explain-the-number
 description: >-
   Apply before you measure, and before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured something other than the work you think. Use for /pstack:principle-explain-the-number or /principle-explain-the-number.
+disable-model-invocation: true
 ---
 
 # Explain the Number
@@ -12,5 +13,3 @@ description: >-
 - **Keep the run count, the spread, and the limiter with the number.**
 
 For a performance number, run the [benchmark-checklist](../benchmark-checklist/SKILL.md) skill. For an eval result, ask whether every run did the task, whether the gap holds across trials and models, and whether the scenario matters.
-
-Applies inline across regular sessions, `/swarm` worker briefs, `/boost`, and `/teamwork` without spawning a nested `swarm`. Summary rule index: [`rules/AGENTS.md`](../../rules/AGENTS.md).

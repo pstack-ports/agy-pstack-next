@@ -5,6 +5,7 @@ description: >-
   style sentences, STE instruction rules, and Global English syntax. Use for
   /pstack:technical-writing, /technical-writing, or when writing or reviewing
   docs, RFCs, readmes, PR descriptions, or commit messages.
+disable-model-invocation: true
 ---
 
 # Technical writing

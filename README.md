@@ -10,15 +10,15 @@ If you want to go fast, go deep first. Throughput without verification only ship
 agy plugin install https://github.com/pstack-ports/agy-pstack-next
 ```
 
-No setup command, hook registration, or model config file is required. Start immediately with `/pstack:poteto-mode` (or `/poteto-mode` in the UI), or ask `/pstack:poteto-help` for routing:
+No setup command, manual hook wiring, or model config file is required. Start immediately with `/pstack:poteto-mode` (or `/poteto-mode` in the UI), or ask `/pstack:poteto-help` for routing:
 
 ```text
 /pstack:poteto-mode reproduce the idle scroll drift first, fix the root cause, and prove the fix in the browser.
 ```
 
-## Architecture: Upstream-Aligned Layer 1 Kit + Built-in `swarm` Layer 2, Multi-Worktree Safe, Zero Hooks
+## Architecture: Upstream-Aligned Layer 1 Kit + Built-in `swarm` Layer 2, Multi-Worktree Safe, Compaction-Persistent
 
-- **Two composable layers (`swarm` + `/boost` + `/teamwork` interop).** Multi-agent Layer 2 protocols (`/poteto-mode` + 22 `playbooks/`, `/figure-it-out`, `/arena`, `/interrogate`) load Antigravity's built-in `swarm` (`<appDataDir>/builtin/skills/native_swarm/SKILL.md` when `/swarm` wasn't invoked explicitly, plus `swarm_pane` when listed in `<skills>`) via [`swarm-contract.md`](./skills/poteto-mode/references/swarm-contract.md) and [`worker.md`](./skills/poteto-mode/worker.md) with zero overrides and zero global hooks. Portable Layer 1 rules live in always-loaded [`rules/AGENTS.md`](./rules/AGENTS.md) alongside all 24 `principle-*` leaf skills, `dual`-tier engineering/audit skills, and generated `.agents/skills/verify-*` gates; see [`orchestrator-interop.md`](./skills/poteto-mode/references/orchestrator-interop.md) for `/boost` and `/teamwork` handoffs.
+- **Two composable layers (`swarm` + `/boost` + `/teamwork` interop) with zero ambient bloat.** Multi-agent Layer 2 protocols (`/poteto-mode` + 22 `playbooks/`, `/figure-it-out`, `/arena`, `/interrogate`) load Antigravity's built-in `swarm` (`<appDataDir>/builtin/skills/native_swarm/SKILL.md` when `/swarm` wasn't invoked explicitly, plus `swarm_pane` when listed in `<skills>`) via [`swarm-contract.md`](./skills/poteto-mode/references/swarm-contract.md) and [`worker.md`](./skills/poteto-mode/worker.md) with zero overrides. Portable Layer 1 discipline lives in the 24 `principle-*` leaf skills, `dual`-tier engineering/audit skills, and generated `.agents/skills/verify-*` gates — with zero always-on plugin rules (`rules/` removed) and `disable-model-invocation: true` preserved from upstream so unused skills add zero ambient context overhead. A single bundled root [`hooks.json`](./hooks.json) (`scripts/poteto-mode-hook.mjs`) persists an active `/poteto-mode` session across `/compact` and auto-compaction (`0 B` in non-`/poteto-mode` chats; disable with `/poteto-mode off` or `exit poteto-mode`). See Section 4 of [`swarm-contract.md`](./skills/poteto-mode/references/swarm-contract.md) for `/boost` and `/teamwork` handoffs.
 - **Orthogonal axes without model overrides.** `/arena` and `/interrogate` achieve independent thinking through orthogonal structural axes (`design-a..c`, blind diff-only `judge` with swapped A/B passes) and fault-surface splits (`adv-logic`, `adv-boundary`, `adv-race`) on your active session model unless you explicitly opt into other models.
 - **Multi-worktree & process isolation.** Git operations anchor to `TARGET_CWD` (`rev-parse --show-toplevel`), peer checkouts use detached `HEAD`, and runs isolate scratch directories (`mktemp -d`), ephemeral ports (`--port 0`), profiles/`tmux -L` sockets, and PID-scoped teardown.
 - **AGY-native history & learning.** `/recall` reads Antigravity's `conversations` API and `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`; `/show-me-your-work` audits coordinator-owned TSV trails against `transcript.jsonl`, `board.jsonl`, and `members.json`; `/reflect` routes directly to Antigravity's built-in `/learn`.
@@ -72,7 +72,7 @@ No setup command, hook registration, or model config file is required. Start imm
 | [`/sharpen`](./skills/sharpen/SKILL.md) | Make a task deeper, not bigger — identify what a top practitioner would do, start from, use, and prove, then rewrite the prompt. |
 | [`/bro`](./skills/bro/SKILL.md) | Restate the last reply or a named passage in plain everyday language with zero jargon. |
 
-### Principles (24 Leaf Skills + Always-Loaded [`rules/AGENTS.md`](./rules/AGENTS.md))
+### Principles (24 Leaf Skills)
 
 | Skill | Purpose |
 |---|---|
@@ -107,6 +107,7 @@ No setup command, hook registration, or model config file is required. Start imm
 agy plugin validate --strict --json .
 node scripts/check-conformance.mjs
 node --test scripts/check-conformance.test.mjs
+node --test scripts/poteto-mode-hook.test.mjs
 ```
 
 See [PORTING.md](./PORTING.md) for the live refinement mapping, translation invariants, and cold-sync runbook against the upstream `pstack` repository.

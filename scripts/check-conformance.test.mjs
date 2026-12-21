@@ -73,10 +73,10 @@ const faultCases = [
       mutateFile(root, "skills/why/SKILL.md", (s) => `${s}\nInspect agent-transcripts/ for runs.\n`),
   },
   {
-    name: "04: disable-model-invocation frontmatter leak",
+    name: "04: globs frontmatter leak",
     code: "UNSUPPORTED_FRONTMATTER",
     inject: (root) =>
-      mutateFile(root, "skills/reframe/SKILL.md", (s) => s.replace("name: reframe\n", "name: reframe\ndisable-model-invocation: true\n")),
+      mutateFile(root, "skills/reframe/SKILL.md", (s) => s.replace("name: reframe\n", 'name: reframe\nglobs: ["**/*.ts"]\n')),
   },
   {
     name: "05: paths frontmatter leak",
@@ -151,7 +151,7 @@ const faultCases = [
     code: "SKILL_TIER_CONTRACT",
     inject: (root) =>
       mutateFile(root, "skills/interrogate/SKILL.md", (s) =>
-        s.replaceAll("../poteto-mode/references/swarm-contract.md", "../poteto-mode/references/orchestrator-interop.md"),
+        s.replaceAll("../poteto-mode/references/swarm-contract.md", "../poteto-mode/worker.md"),
       ),
   },
   {
@@ -163,16 +163,18 @@ const faultCases = [
       ),
   },
   {
-    name: "17: YAML frontmatter added to rules/AGENTS.md",
-    code: "PLUGIN_RULE_FRONTMATTER",
-    inject: (root) =>
-      mutateFile(root, "rules/AGENTS.md", (s) => `---\ndescription: test\n---\n${s}`),
+    name: "17: forbidden rules/ directory re-introduced",
+    code: "LEGACY_PATH",
+    inject: (root) => {
+      mkdirSync(path.join(root, "rules"), { recursive: true });
+      writeFileSync(path.join(root, "rules/AGENTS.md"), "# Rules\n");
+    },
   },
   {
-    name: "18: rules/AGENTS.md exceeds 24,000 bytes",
-    code: "PLUGIN_RULE_SIZE",
+    name: "18: principle-tier skill calling swarm{action:...}",
+    code: "SKILL_TIER_CONTRACT",
     inject: (root) =>
-      mutateFile(root, "rules/AGENTS.md", (s) => `${s}\n${"x".repeat(25_000)}\n`),
+      mutateFile(root, "skills/principle-prove-it-works/SKILL.md", (s) => `${s}\nSpawn via swarm{action: "add"}.\n`),
   },
   {
     name: "19: unsupported $schema field in plugin.json",
@@ -319,6 +321,25 @@ const faultCases = [
       );
       mutateFile(root, "skills/poteto-mode/SKILL.md", (s) => `${s}\nDelegate to /future-dropped.\n`);
     },
+  },
+  {
+    name: "37: missing disable-model-invocation: true on skill",
+    code: "SKILL_FRONTMATTER",
+    inject: (root) =>
+      mutateFile(root, "skills/reframe/SKILL.md", (s) => s.replace("disable-model-invocation: true\n", "")),
+  },
+  {
+    name: "38: forbidden orchestrator-interop.md re-introduced",
+    code: "LEGACY_PATH",
+    inject: (root) => {
+      writeFileSync(path.join(root, "skills/poteto-mode/references/orchestrator-interop.md"), "# Interop\n");
+    },
+  },
+  {
+    name: "39: hooks.json referencing missing script",
+    code: "HOOKS_JSON_SCHEMA",
+    inject: (root) =>
+      mutateFile(root, "hooks.json", (s) => s.replace("./scripts/poteto-mode-hook.mjs", "./scripts/missing-hook.mjs")),
   },
 ];
 

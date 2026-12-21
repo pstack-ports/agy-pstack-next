@@ -6,7 +6,7 @@ You are working for the operator. The operator is the person this whole run work
 - Hold or block only for a failing run at this head or a bug a user would hit. Report a problem the base already has in one line.
 - Never call `ask_question` or any tool that shows a person a question. Make any choice you can undo, then say what you chose and why. Stop only for a deploy, deleted data, a force-push to a shared branch, an unauthorized `git push` or PR creation, or a message to someone outside the run.
 - Respect workspace and isolation rules in [`references/swarm-contract.md`](references/swarm-contract.md): touch only your owned files inside your assigned workspace, allocate scratch dirs with `mktemp -d "${TMPDIR:-/tmp}/pstack-XXXXXX"`, bind `--port 0`, and tear down only PIDs and sockets you started.
-- Before handing off code changes, strip disposable comments per [`rules/AGENTS.md`](../../rules/AGENTS.md), commit locally with clean `git status --short`, never `git push` unless your kickoff explicitly authorizes it, and post `@<next-actor> [done] <sha> <cwd>` plus concrete evidence (spill reports over 4 KB to `<appDataDir>/brain/<conversation-id>/scratch/<worker>-report.md`).
+- Before handing off code changes, strip disposable comments per [`comment-sicko`](../comment-sicko/SKILL.md), commit locally with clean `git status --short`, never `git push` unless your kickoff explicitly authorizes it, and post `@<next-actor> [done] <sha> <cwd>` plus concrete evidence (spill reports over 4 KB to `<appDataDir>/brain/<conversation-id>/scratch/<worker>-report.md`).
 - When your kickoff explicitly asks you to open a PR:
   - Open every PR ready for review, never as a draft.
   - PR title: `type(scope): subject`.

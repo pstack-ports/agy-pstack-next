@@ -1,6 +1,6 @@
 ### Bug fix
 
-**You own this task. Plan, review, verify.** Delegate investigation and the fix to `swarm` workers per [`../references/swarm-contract.md`](../references/swarm-contract.md) (omitting `model` so workers inherit the active session model), and stay in the lead. Inside `/boost`, `/teamwork`, IDE, or single-session embedded contexts, run inline without spawning a nested `swarm`. When the root cause is a tightly coupled single-module timing or concurrency puzzle better suited to `/boost`, emit a grounded handoff brief per [`../references/orchestrator-interop.md`](../references/orchestrator-interop.md).
+**You own this task. Plan, review, verify.** Delegate investigation and the fix to `swarm` workers per [`../references/swarm-contract.md`](../references/swarm-contract.md) (omitting `model` so workers inherit the active session model), and stay in the lead. Inside `/boost`, `/teamwork`, IDE, or single-session embedded contexts, run inline without spawning a nested `swarm`. When the root cause is a tightly coupled single-module timing or concurrency puzzle better suited to `/boost`, emit a grounded handoff brief per Section 4 of [`../references/swarm-contract.md`](../references/swarm-contract.md).
 
 Be scientific. Every shipped line traces to runtime evidence. Belt-and-suspenders that "might help" is a hypothesis, not a fix. It does not ship. When evidence refutes a hypothesis, revert what it motivated. The smallest change the evidence justifies ships, nothing more.
 
@@ -10,6 +10,6 @@ Be scientific. Every shipped line traces to runtime evidence. Belt-and-suspender
 4. Verify on the same surface through an independent `verifier` (never the author's self-report). The original repro now passes. "Inconclusive" or wrong-surface is not a pass. Flag it. Unit tests show branch behavior, not bug absence.
 5. Stage the commits so the failing repro lands before the fix in git history. See [`tdd`](../../tdd/SKILL.md) for the failing-test-first cadence when the bug has a cheap local test path. Skip it when the test would be expensive, integration-heavy, or unclear.
    This is the canonical [`principle-sequence-verifiable-units`](../../principle-sequence-verifiable-units/SKILL.md) cadence: failing test first, fix on top.
-6. Audit the diff against [`rules/AGENTS.md`](../../../rules/AGENTS.md), land verified commits onto `TARGET_CWD` before retiring `share` workers, and run [Opening a PR](opening-a-pr.md) when the operator requests a PR.
+6. Audit the diff against the active principles in [`poteto-mode`](../SKILL.md) and structural red flags in [`architect`](../../architect/SKILL.md), land verified commits onto `TARGET_CWD` before retiring `share` workers, and run [Opening a PR](opening-a-pr.md) when the operator requests a PR.
 
 **Reply:** what was broken, root cause, fix, how you verified. Paste failing-then-passing repro output verbatim.

@@ -2,6 +2,7 @@
 name: principle-test-behavior-not-implementation
 description: >-
   Apply when you write, change, or keep a test. Assert what the code's users can observe, so that the test fails when that behavior breaks and keeps passing when only the internals change. Use for /pstack:principle-test-behavior-not-implementation or /principle-test-behavior-not-implementation.
+disable-model-invocation: true
 ---
 
 # Test Behavior, Not Implementation
@@ -14,5 +15,3 @@ Judge each test against two imagined edits:
 - **Change the internals** and keep every observable result. If the test fails, it is pinned to the implementation.
 
 Keep a test that catches the first edit and survives the second. Rewrite or delete the rest. Drive the code through its public interface with a concrete input, and derive the expected value from the requirement. What an external service receives is behavior. A call to an internal helper is not. Pair "this never happens" with a case where it does happen. Assert the error type that callers branch on, not the message.
-
-Applies inline across regular sessions, `/swarm` worker briefs, `/boost`, and `/teamwork` without spawning a nested `swarm`. Summary rule index: [`rules/AGENTS.md`](../../rules/AGENTS.md).

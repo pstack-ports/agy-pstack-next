@@ -6,6 +6,7 @@ description: >-
   against Antigravity transcripts and swarm board logs. Use for
   /pstack:show-me-your-work, /show-me-your-work, autonomous or multi-phase
   runs, or work a human reviews after stepping away.
+disable-model-invocation: true
 ---
 
 # Show me your work
@@ -15,7 +16,7 @@ Keep one canonical, append-only TSV decision log so a reviewer can verify what h
 ## Runtime Modes (`swarm`, `/boost`, `/teamwork`, Inline)
 
 - **Swarm-centric default (`swarm` / `/poteto-mode`):** Follow built-in `swarm` and [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md). The **coordinator** is the sole owner and writer of the canonical TSV log so concurrent `workspace: "share"` worktrees never produce conflicting copies. Instruct workers in their briefs to include `why` and concrete evidence pointers (`<sha>`, `file:line`, command or artifact path) in their `#seq` `[done]` board posts — never to edit the canonical TSV from inside `share` worktrees — and log phase checkpoints, forks, reverts, and `verifier` verdicts as they land. Pass the resolved `<plugin-dir>/skills/show-me-your-work/SKILL.md` path to the independent `trail-auditor` at handoff.
-- **Embedded & non-swarm contexts (`/boost`, `/teamwork`, IDE extension, active worker, or single-session run):** Execute inline without spawning a nested `swarm` per the Embedded Context rule in [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md). The lead session owns and appends to the canonical TSV log; in `/teamwork` milestone campaigns, pass the canonical TSV path in the handoff brief per [`../poteto-mode/references/orchestrator-interop.md`](../poteto-mode/references/orchestrator-interop.md) so each milestone conversation opens with a `start` row and audits the trail inside `/boost`'s challenge/audit pass or `/teamwork`'s `Auditor` / `Success Auditor` pass.
+- **Embedded & non-swarm contexts (`/boost`, `/teamwork`, IDE extension, active worker, or single-session run):** Execute inline without spawning a nested `swarm` per the Embedded Context rule in [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md). The lead session owns and appends to the canonical TSV log; in `/teamwork` milestone campaigns, pass the canonical TSV path in the handoff brief per Section 4 of [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md) so each milestone conversation opens with a `start` row and audits the trail inside `/boost`'s challenge/audit pass or `/teamwork`'s `Auditor` / `Success Auditor` pass.
 
 ## The format
 
@@ -42,7 +43,7 @@ ts	phase	decision	why	evidence	result
 
 ## Logging a row
 
-Write each entry the way you would tell a teammate what you did: plain active-voice words and concrete actions, applying **Zero-slop comment & prose hygiene** in [`../../rules/AGENTS.md`](../../rules/AGENTS.md).
+Write each entry the way you would tell a teammate what you did: plain active-voice words and concrete actions, applying [`unslop`](../unslop/SKILL.md).
 
 Use `<skill-dir>/scripts/log.sh <logfile> <phase> <decision> <why> <evidence> <result>` (resolved to `<plugin-dir>/skills/show-me-your-work/scripts/log.sh` on macOS, Linux, or Git Bash). It stamps UTC `ts`, appends the header on first use with `>>`, strips stray tabs/newlines/CR, and prefixes any cell starting with `=`, `+`, `-`, or `@` with a single quote against spreadsheet formula injection. On native Windows without bash, append with `printf` or Node applying the exact same single-line sanitization and leading-character formula escaping.
 
@@ -59,7 +60,7 @@ Log decision points and checkpoints, not every tool call: a fork chosen, a unit 
 
 - **Append-only.** A wrong call gets a new row that supersedes it. Never edit or delete history.
 - **Single writer.** One owner writes the canonical TSV per run (the coordinator in `swarm`; the lead session in `/boost`, `/teamwork`, or inline runs).
-- **Structural evidence.** Prefer evidence produced by committed scripts, tests, or `.agents/skills/verify-*` gates over one-offs per **Encode lessons in structure** in [`../../rules/AGENTS.md`](../../rules/AGENTS.md).
+- **Structural evidence.** Prefer evidence produced by committed scripts, tests, or `.agents/skills/verify-*` gates over one-offs per [Encode Lessons in Structure](../principle-encode-lessons-in-structure/SKILL.md).
 
 ## Audit the log against Antigravity records
 
@@ -98,4 +99,4 @@ End every handoff reply for a run that produced a trail with an **`Attention`** 
 
 Read top to bottom, follow the evidence pointers, and spot-check. GitHub renders a committed TSV as a table; `column -s$'\t' -t decisions.tsv` renders it in a terminal.
 
-Other skills (such as [`/poteto-mode`](../poteto-mode/SKILL.md) `program` runs and [`orchestrator-interop.md`](../poteto-mode/references/orchestrator-interop.md) handoffs) route their decision trail here rather than inventing ad-hoc log formats. Reference this skill by name and let it own the format without restating the columns.
+Other skills (such as [`/poteto-mode`](../poteto-mode/SKILL.md) `program` runs and [`swarm-contract.md`](../poteto-mode/references/swarm-contract.md) `/boost`/`/teamwork` handoffs) route their decision trail here rather than inventing ad-hoc log formats. Reference this skill by name and let it own the format without restating the columns.

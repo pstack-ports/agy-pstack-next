@@ -6,6 +6,7 @@ description: >-
   instead of writing it up. Use for /pstack:blast-radius, /blast-radius,
   "blast radius of X", "what could this break", or reviewing a diff you do not
   trust yet.
+disable-model-invocation: true
 ---
 
 # Blast radius

@@ -5,6 +5,7 @@ description: >-
   /boost and /teamwork interop, and picking the right skill, playbook, or
   principle for a task. Use for /pstack:poteto-help or /poteto-help with a
   question.
+disable-model-invocation: true
 ---
 
 # Poteto help
@@ -35,18 +36,18 @@ Check read-only project state that changes the answer, and mention it only when 
 ## Get set up
 
 1. Install with `agy plugin install https://github.com/pstack-ports/agy-pstack-next`.
-2. Zero setup is needed: no setup command, hook registration, or model config file is required. Enabling `pstack` automatically loads [`rules/AGENTS.md`](../../rules/AGENTS.md) across regular sessions, `/swarm`, `/boost`, and `/teamwork`. Every `swarm` worker inherits your active session model unless you explicitly ask for another model.
+2. Zero setup is needed: no setup command, manual hook wiring, always-on rule overhead, or model config file is required. A bundled root `hooks.json` automatically re-attaches `/poteto-mode` across `/compact` and auto-compaction when active (costing `0 B` in non-`/poteto-mode` chats; say `/poteto-mode off` or `exit poteto-mode` to disable persistence). Every `swarm` worker inherits your active session model unless you explicitly ask for another model.
 3. Optionally generate project harnesses once per repo: [`/create-verification-skill`](../create-verification-skill/SKILL.md) for behavioral app checks and [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) for concurrency or invariant proofs.
 4. Start a real task with `/pstack:poteto-mode` (or `/poteto-mode`), a concrete goal, and a check that can pass or fail.
 
-See [`README.md`](../../README.md), [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md), and [`../poteto-mode/references/orchestrator-interop.md`](../poteto-mode/references/orchestrator-interop.md) for architecture details. Offer to word their first prompt with them per [`references/prompting.md`](references/prompting.md).
+See [`README.md`](../../README.md) and [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md) for architecture and `/boost`/`/teamwork` interop details. Offer to word their first prompt with them per [`references/prompting.md`](references/prompting.md).
 
 If cost is the worry, say where tokens go and how to spend fewer. Multi-worker skills (`/poteto-mode`, `/arena`, `/interrogate`, `/how`, `/why`) spawn built-in `swarm` workers on your current session model. To spend fewer tokens, pick a lighter session model, run single-unit skills (`/tdd`, `/benchmark-checklist`, `/technical-writing`, `/unslop`, `/typescript-best-practices`) inline, or save `/poteto-mode` for work that needs rigor.
 
 `pstack` runs natively on Antigravity:
 
 - Built-in `/swarm` (App and CLI) executes `pstack`'s multi-worker protocols with zero overrides per [`swarm-contract.md`](../poteto-mode/references/swarm-contract.md).
-- `/boost`, `/teamwork`, and IDE extensions load [`rules/AGENTS.md`](../../rules/AGENTS.md) automatically and run `dual` and `inline` skills plus repo `.agents/skills/verify-*` gates inline without spawning nested swarms. See [`orchestrator-interop.md`](../poteto-mode/references/orchestrator-interop.md) for grounded handoff briefs.
+- `/boost`, `/teamwork`, and IDE extensions run `dual`, `principle`, and `inline` skills plus repo `.agents/skills/verify-*` gates inline without spawning nested swarms. See Section 4 of [`swarm-contract.md`](../poteto-mode/references/swarm-contract.md) for grounded handoff briefs.
 
 ## Start a task with `/poteto-mode`
 
@@ -110,7 +111,7 @@ Antigravity built-ins that work alongside `pstack`:
 
 - `/swarm` runs parallel workers on a shared board (the runtime behind `pstack`'s multi-agent skills).
 - `/boost` tackles tightly coupled single-area bugs, races, or refactors (`pstack` rules and `dual`/`inline` skills apply inline).
-- `/teamwork` drives multi-day milestone campaigns (`pstack` grounds handoffs and gates landing via [`orchestrator-interop.md`](../poteto-mode/references/orchestrator-interop.md)).
+- `/teamwork` drives multi-day milestone campaigns (`pstack` grounds handoffs and gates landing via Section 4 of [`swarm-contract.md`](../poteto-mode/references/swarm-contract.md)).
 - `/goal` and `schedule` run autonomous or recurring checks against an executable done predicate.
 - `/plan` structures interactive plans alongside `pstack`.
 - `/learn` captures durable rules and skills from a finished session (also aliased by [`/reflect`](../reflect/SKILL.md)).
@@ -130,7 +131,7 @@ The Playbooks section of [`/poteto-mode`](../poteto-mode/SKILL.md) lists every p
 
 `pstack` has no planning-only skill; Antigravity's `/plan` works alongside it. For work that spans phases or stacked PRs, asking `/poteto-mode` for a plan runs the [Multi-phase plan playbook](../poteto-mode/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the [Prototype playbook](../poteto-mode/playbooks/prototype.md) or [`/architect`](../architect/SKILL.md) settles it in code first.
 
-The 24 `principle-*` skills pair with the always-loaded summary in [`rules/AGENTS.md`](../../rules/AGENTS.md) and are cited by `/poteto-mode` in its replies. Users rarely invoke one by slash name; steer with the name instead, as in "apply prove it works. show me the real output." Typing `/principle-<name>` (or `/pstack:principle-<name>`) still loads the full standalone rule on demand.
+The 24 `principle-*` skills are indexed by `/poteto-mode` and load on demand without always-on rule overhead. Users rarely invoke one by slash name; steer with the name instead, as in "apply prove it works. show me the real output." Typing `/principle-<name>` (or `/pstack:principle-<name>`) still loads the full standalone rule directly.
 
 ## Fix a run that went wrong
 
@@ -141,7 +142,7 @@ The 24 `principle-*` skills pair with the always-loaded summary in [`rules/AGENT
 | Runs cost more than expected | See the cost paragraph under Get set up (switch to a lighter session model or run single-unit skills inline). |
 | A skill didn't load on its own | Invoke it explicitly with `/<skill>` or `/pstack:<skill>`, or start with `/poteto-mode` so its playbook invokes it. |
 | Parallel workers overwrote each other | Give each editing worker `workspace: "share"` with disjoint owned files and anchor git commands to `TARGET_CWD` per [`swarm-contract.md`](../poteto-mode/references/swarm-contract.md). |
-| A skill tried to nest swarms inside `/boost` or `/teamwork` | Run `dual` and `inline` skills inline without nested swarms, or hand off cleanly via [`orchestrator-interop.md`](../poteto-mode/references/orchestrator-interop.md). |
+| A skill tried to nest swarms inside `/boost` or `/teamwork` | Run `dual` and `inline` skills inline without nested swarms, or hand off cleanly via Section 4 of [`swarm-contract.md`](../poteto-mode/references/swarm-contract.md). |
 | An unattended run moved but finished nothing | Give `/goal` or `schedule` an executable check that can pass or fail, not a duration. |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile ([`principle-prove-it-works`](../principle-prove-it-works/SKILL.md)). |
 

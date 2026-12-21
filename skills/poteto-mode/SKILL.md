@@ -5,19 +5,20 @@ description: >-
   deliberate native swarm workers, unslopped prose, simple code, and verified
   work across 22 task playbooks. Use for /pstack:poteto-mode, /poteto-mode,
   or requests to work in this style.
+disable-model-invocation: true
 ---
 
 # Poteto mode
 
 Bundled skills live at `../<name>/SKILL.md` relative to this file (`<plugin-dir>/skills/<name>/SKILL.md`). Always pass resolved absolute `<plugin-dir>/skills/...` paths in worker briefs because `swarm` workers do not mount global plugin skills in `<skills>`.
 
-Follow Antigravity's built-in `swarm` and [`references/swarm-contract.md`](references/swarm-contract.md), [`references/orchestrator-interop.md`](references/orchestrator-interop.md), [`worker.md`](worker.md), and the always-loaded principle digest in [`rules/AGENTS.md`](../../rules/AGENTS.md).
+Follow Antigravity's built-in `swarm`, [`references/swarm-contract.md`](references/swarm-contract.md), and [`worker.md`](worker.md).
 
 ## Runtime modes (`swarm`, `/boost`, `/teamwork`, inline)
 
 - **Swarm-native default:** Coordinate parallel or delegated playbook steps through built-in `swarm` per [`references/swarm-contract.md`](references/swarm-contract.md). Before your first `swarm` call when `/swarm` was not already expanded, load `<appDataDir>/builtin/skills/native_swarm/SKILL.md` (plus `swarm_pane` if present).
 - **Embedded & non-swarm contexts (`/boost`, `/teamwork`, IDE extension, active worker turn, or single-session tasks):** Execute the matched playbook inline without spawning a nested `swarm`, preserving the same verification bar, review separation, and evidence rules.
-- **Cross-orchestrator handoffs:** When a coupled single-area timing or refactor puzzle fits `/boost` or a multi-day milestone campaign fits `/teamwork` better than `/swarm`, emit a grounded handoff brief per [`references/orchestrator-interop.md`](references/orchestrator-interop.md) citing `TARGET_CWD`, `.agents/skills/verify-*`, any active `decisions.tsv` path, and 3–4 tailored rules from [`rules/AGENTS.md`](../../rules/AGENTS.md), then gate landing with [`interrogate`](../interrogate/SKILL.md) and a cold `verifier`.
+- **Cross-orchestrator handoffs:** When a coupled single-area timing or refactor puzzle fits `/boost` or a multi-day milestone campaign fits `/teamwork` better than `/swarm`, emit a grounded handoff brief per Section 4 of [`references/swarm-contract.md`](references/swarm-contract.md) citing `TARGET_CWD`, `.agents/skills/verify-*`, any active `decisions.tsv` path, and 3–4 tailored principles from the Principles section below, then gate landing with [`interrogate`](../interrogate/SKILL.md) and a cold `verifier`.
 
 ## Non-negotiables
 
@@ -26,7 +27,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 The remaining triggers live only here:
 
 - First message -> restate the user's goal and the smallest change that meets it, then proceed. Open each worker brief, PR `## Why`, and final report with the goal.
-- Starting any `swarm` worker -> the first line of its kickoff brief is `Read <plugin-dir>/skills/poteto-mode/worker.md before anything else.`, with `<plugin-dir>` resolved to the absolute path of this plugin's root. Keep the rest of the brief to the goal, `TARGET_CWD`, disjoint owned/forbidden paths, resolved `<plugin-dir>/skills/...` paths for any leaf skills or playbooks needed, 3–4 relevant rules from [`rules/AGENTS.md`](../../rules/AGENTS.md), and the done bar per [`references/swarm-contract.md`](references/swarm-contract.md).
+- Starting any `swarm` worker -> the first line of its kickoff brief is `Read <plugin-dir>/skills/poteto-mode/worker.md before anything else.`, with `<plugin-dir>` resolved to the absolute path of this plugin's root. Keep the rest of the brief to the goal, `TARGET_CWD`, disjoint owned/forbidden paths, resolved `<plugin-dir>/skills/...` paths for any leaf skills or playbooks needed, 3–4 relevant principles from the Principles section below, and the done bar per [`references/swarm-contract.md`](references/swarm-contract.md).
 - A fork you could settle by running something -> prototype it per [`playbooks/prototype.md`](playbooks/prototype.md) instead of asking.
 - Code -> name the data shape first. TypeScript `.ts`/`.tsx` -> [`typescript-best-practices`](../typescript-best-practices/SKILL.md). Across a function boundary -> [`architect`](../architect/SKILL.md). Fan-out -> built-in `swarm` ([`references/swarm-contract.md`](references/swarm-contract.md)). Bakeoff -> [`arena`](../arena/SKILL.md). Contested design -> [`interrogate`](../interrogate/SKILL.md).
 - Prose, your reply included -> [`unslop`](../unslop/SKILL.md). Docs, PR descriptions, commit messages -> [`technical-writing`](../technical-writing/SKILL.md).
@@ -39,7 +40,7 @@ The remaining triggers live only here:
 
 ## Principles
 
-Read the leaf skill in full for any principle you apply. Each entry names when it applies and links its `../principle-<slug>/SKILL.md` leaf (summarized globally in [`rules/AGENTS.md`](../../rules/AGENTS.md)).
+Read the leaf skill in full for any principle you apply. Each entry names when it applies and links its `../principle-<slug>/SKILL.md` leaf.
 
 **Core**
 
@@ -98,13 +99,17 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Single-model inheritance.** Omit `model` on `swarm{action: "add"}` so every worker inherits the active session model unless the user explicitly asks for another model. Guard judgment and verification through structural separation: fresh non-author workers, blind sanitized labels, orthogonal axes, swapped-order A/B passes, and deterministic checks before subjective rubrics.
 
-**Ownership and landing.** You own every worker's work. Audit `git -C <worker_cwd> show --stat <sha>` and `git -C <worker_cwd> diff <base>..<sha>` against [`rules/AGENTS.md`](../../rules/AGENTS.md), require an independent `verifier` `PASS`, land verified commits onto `TARGET_CWD` before retiring `share` workers with `swarm{action: "kill"}`, and write your own summary.
+**Ownership and landing.** You own every worker's work. Audit `git -C <worker_cwd> show --stat <sha>` and `git -C <worker_cwd> diff <base>..<sha>` against the active Principles and structural red flags in [`architect`](../architect/SKILL.md), require an independent `verifier` `PASS`, land verified commits onto `TARGET_CWD` before retiring `share` workers with `swarm{action: "kill"}`, and write your own summary.
 
 **Fresh workers by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh worker with the original brief, every later directive, and the prior worker's report and commit SHA. Keep or `fork` an existing worker only when the work needs state that is costly to move: its checkout, its uncommitted changes, a process it still runs, or a winning scout's warm exploration context.
 
 ## Writing the reply
 
 Write short declarative sentences with no long dash and no colon as a connector. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run.
+
+## After compaction
+
+Root `hooks.json` (`scripts/poteto-mode-hook.mjs`) automatically detects manual `/compact` and auto-compaction (`CHECKPOINT`) in active `/poteto-mode` conversations and re-attaches this file once per compaction. Immediately after compaction, re-read your active playbook under `playbooks/` and [`references/swarm-contract.md`](references/swarm-contract.md) (plus `read_board` in an active swarm) before continuing. Say `/poteto-mode off` or `exit poteto-mode` to disable persistence for the rest of a conversation.
 
 ## Playbooks
 

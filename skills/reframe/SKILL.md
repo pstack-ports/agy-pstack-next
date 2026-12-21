@@ -5,6 +5,7 @@ description: >-
   when a description is ambiguous, borrow terms from neighboring fields that
   solved the same problem, and rewrite the description with them. Use for
   /pstack:reframe or /reframe.
+disable-model-invocation: true
 ---
 
 # Reframe

@@ -6,6 +6,7 @@ description: >-
   platform. Use for /pstack:create-verification-skill,
   /create-verification-skill, "make a control skill for this repo", or when a
   project has no scripted way to prove UI/CLI/service behavior.
+disable-model-invocation: true
 ---
 
 # Create a verification skill

@@ -6,6 +6,7 @@ description: >-
   /pstack:how, /how, "how does X work", code walkthroughs before changing
   something, or placement questions ("where should this live", "which package
   owns this", "is this the right layer"). Use /why for motivation.
+disable-model-invocation: true
 ---
 
 # How
@@ -29,4 +30,4 @@ For placement, ownership, or layering questions ("where should this live", "whic
 
 ## 2. Present
 
-Present the explanation cleanly with light edits for conversation context and no filler. When the reader is about to modify the subsystem after a `swarm` walkthrough, you can branch an implementation worker warmly via `fork` or hand off to `/boost` or `/teamwork` per [`../poteto-mode/references/orchestrator-interop.md`](../poteto-mode/references/orchestrator-interop.md).
+Present the explanation cleanly with light edits for conversation context and no filler. When the reader is about to modify the subsystem after a `swarm` walkthrough, you can branch an implementation worker warmly via `fork` or hand off to `/boost` or `/teamwork` per Section 4 of [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md).

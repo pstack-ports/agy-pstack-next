@@ -6,6 +6,7 @@ description: >-
   an executed run and verified independently. Use for /pstack:interrogate,
   /interrogate, "adversarial review", "break this", "challenge this", "stress
   test this code", "find blind spots", or "tear this apart".
+disable-model-invocation: true
 ---
 
 # Interrogate
@@ -16,7 +17,7 @@ Follow built-in `swarm` and [`../poteto-mode/references/swarm-contract.md`](../p
 
 1. **Resolve scope.** Anchor `TARGET_CWD` via `git rev-parse --show-toplevel`. Use the scope the user names; otherwise use the branch diff from its merge base with the base branch (`origin/HEAD` or `main`) through the working tree.
 2. **Restate intent in plain English.** From the user's message, commits, and PR description, state what the change is supposed to do in plain, jargon-free English. Ask the user before fanning out if the behavioral intent is genuinely unclear.
-3. **Sync uncommitted or external changes cleanly.** If `TARGET_CWD` has uncommitted edits, instruct every `workspace: "share"` adversary to apply `git -C <TARGET_CWD> diff HEAD | git apply` (plus copy any untracked target files) inside its disposable worktree. External diffs, branches, or patch sets produced in `/boost` or `/teamwork` can likewise be checked out or applied inside disposable `share` worktrees against `TARGET_CWD` before landing, handing verified failure reports back via [`../poteto-mode/references/orchestrator-interop.md`](../poteto-mode/references/orchestrator-interop.md).
+3. **Sync uncommitted or external changes cleanly.** If `TARGET_CWD` has uncommitted edits, instruct every `workspace: "share"` adversary to apply `git -C <TARGET_CWD> diff HEAD | git apply` (plus copy any untracked target files) inside its disposable worktree. External diffs, branches, or patch sets produced in `/boost` or `/teamwork` can likewise be checked out or applied inside disposable `share` worktrees against `TARGET_CWD` before landing, handing verified failure reports back via Section 4 of [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md).
 
 ## 2. Fan Out Orthogonal Fault Surfaces
 

@@ -6,6 +6,7 @@ description: >-
   feature, and at most one proven change set of corrections. Use for
   /pstack:maintain-verification-skill, /maintain-verification-skill,
   or "audit the verify skill".
+disable-model-invocation: true
 ---
 
 # Maintain a verification skill

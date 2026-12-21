@@ -5,6 +5,7 @@ description: >-
   transcript and swarm board for durable learnings, routes enforceable checks
   to the backlog, and proposes targeted edits to existing rules or skills for
   approval. Use for /pstack:reflect, /reflect, or when the user says reflect.
+disable-model-invocation: true
 ---
 
 # Reflect

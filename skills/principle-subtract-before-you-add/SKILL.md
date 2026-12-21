@@ -2,6 +2,7 @@
 name: principle-subtract-before-you-add
 description: >-
   Apply when sequencing an addition, refactor, or rewrite. Remove dead code, redundant validators, and stub references first, then build on the simpler base. Use for /pstack:principle-subtract-before-you-add or /principle-subtract-before-you-add.
+disable-model-invocation: true
 ---
 
 # Subtract Before You Add
@@ -16,5 +17,3 @@ Make simplification a continual investment. Leave the design slightly simpler an
 - No speculative validators, parsers, or guards beyond what the spec demands
 - Simplify prompts (remove redundant instructions, excessive templates)
 - When a reference has no novel content, delete it rather than leaving a stub
-
-Applies inline across regular sessions, `/swarm` worker briefs, `/boost`, and `/teamwork` without spawning a nested `swarm`. Summary rule index: [`rules/AGENTS.md`](../../rules/AGENTS.md).

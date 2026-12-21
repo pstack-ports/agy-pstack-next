@@ -5,6 +5,7 @@ description: >-
   /why into one clear account with progressive diagrams and whiteboard visuals.
   Use for /pstack:teach, /teach, "teach me this", "walk me through X", or
   "explain this change or subsystem to me".
+disable-model-invocation: true
 ---
 
 # Teach

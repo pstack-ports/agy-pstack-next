@@ -2,6 +2,7 @@
 name: principle-never-block-on-the-human
 description: >-
   Apply when tempted to ask 'should I do X?' on reversible work. Use for /pstack:principle-never-block-on-the-human or /principle-never-block-on-the-human.
+disable-model-invocation: true
 ---
 
 # Never Block on the Human
@@ -13,5 +14,3 @@ The human supervises asynchronously. Agents must stay unblocked. Make reasonable
 - Irreversible actions (force-push, delete production data, send external messages) still require confirmation.
 - Reversible actions (write code, edit notes, split tasks) should proceed without blocking.
 - Product direction comes from the human. Execution should not block.
-
-Applies inline across regular sessions, `/swarm` worker briefs, `/boost`, and `/teamwork` without spawning a nested `swarm`. Summary rule index: [`rules/AGENTS.md`](../../rules/AGENTS.md).

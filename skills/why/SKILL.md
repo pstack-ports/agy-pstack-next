@@ -6,6 +6,7 @@ description: >-
   for /pstack:why, /why, "why does X work this way", "why we picked Y", design
   rationale, regressions, postmortems, or data-backed thresholds. Use /how for
   runtime behavior.
+disable-model-invocation: true
 ---
 
 # Why

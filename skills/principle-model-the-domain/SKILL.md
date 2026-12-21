@@ -2,6 +2,7 @@
 name: principle-model-the-domain
 description: >-
   Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files. Use for /pstack:principle-model-the-domain or /principle-model-the-domain.
+disable-model-invocation: true
 ---
 
 # Model the Domain
@@ -13,5 +14,3 @@ Reach for a state machine instead of scattered booleans or phase checks, a typed
 Do not force it. Keep boring code when the shape is clear, local, and unlikely to grow, and distrust an abstraction that adds indirection without removing branches or invalid states.
 
 The sign that you skipped this: a feature that grows an if/else chain by one more branch, or a second boolean that must stay in sync with the first.
-
-Applies inline across regular sessions, `/swarm` worker briefs, `/boost`, and `/teamwork` without spawning a nested `swarm`. Summary rule index: [`rules/AGENTS.md`](../../rules/AGENTS.md).

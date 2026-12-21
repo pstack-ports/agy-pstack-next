@@ -6,26 +6,27 @@ description: >-
   candidates via warm fork and cherry-pick, and verify independently. Use for
   /pstack:arena, /arena, "arena this", "throw it in the arena", or when one
   attempt at a non-trivial artifact would lock in the wrong shape.
+disable-model-invocation: true
 ---
 
 # Arena
 
 Follow built-in `swarm` and [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md). Track one entry per phase (**Frame**, **Fan out**, **Blind judge**, **Pick a base**, **Graft**, **Verify**) with `update_steps` before launching anything.
 
-For cross-orchestrator workflows, you can compare an existing `/boost` or `/teamwork` branch against fresh candidates inside disposable `workspace: "share"` worktrees anchored to `TARGET_CWD`, or hand off the verified winning design and oracle to `/boost` or `/teamwork` via [`../poteto-mode/references/orchestrator-interop.md`](../poteto-mode/references/orchestrator-interop.md).
+For cross-orchestrator workflows, you can compare an existing `/boost` or `/teamwork` branch against fresh candidates inside disposable `workspace: "share"` worktrees anchored to `TARGET_CWD`, or hand off the verified winning design and oracle to `/boost` or `/teamwork` via Section 4 of [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md).
 
 ## Phase A: Frame
 
 Every candidate builds against the same contract, so the prompt is the contract.
 
 1. **State the artifact.** Name the exact deliverable each candidate produces, `TARGET_CWD` (`git rev-parse --show-toplevel`), and the shared grounding paths.
-2. **Derive the rubric (held back from candidates).** Write 3–6 concrete, gradeable criteria for what success looks like on *this* task: deterministic behavioral checks first (tests, build, API surface, invariants), then design criteria screened against the Structural Design Red Flags in [`../../rules/AGENTS.md`](../../rules/AGENTS.md). Candidates see the task and their framing, never the rubric.
+2. **Derive the rubric (held back from candidates).** Write 3–6 concrete, gradeable criteria for what success looks like on *this* task: deterministic behavioral checks first (tests, build, API surface, invariants), then design criteria screened against the Structural Design Red Flags in [`architect`](../architect/SKILL.md). Candidates see the task and their framing, never the rubric.
 3. **Assign orthogonal design axes on the inherited session model.** Spawn 2–3 candidates (`cand-1`, `cand-2`, `cand-3`) on the inherited session model (omit `model` on `swarm{action: "add"}` unless the user explicitly asks for specific models). Differentiate candidates along orthogonal structural axes or distinct design framings (for example: narrow state machine vs minimal incremental refactor vs event-driven boundary, or distinct ownership models) so parallel exploration actually covers the design space. Repeat an identical framing only when the work is generation-bound rather than design-sensitive.
 4. **Isolate workspaces.** Give every candidate its own `workspace: "share"` worktree (or an isolated per-run directory allocated via `mktemp -d "${TMPDIR:-/tmp}/pstack-XXXXXX"` for non-repo artifacts), per [`../principle-separate-before-serializing-shared-state/SKILL.md`](../principle-separate-before-serializing-shared-state/SKILL.md) and [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md).
 
 ## Phase B: Fan out
 
-Add all N candidates in one turn via `swarm{action: "add", name: "cand-<n>", workspace: "share", brief: ...}`. Give each candidate `TARGET_CWD`, the task, shared grounding paths, its orthogonal design axis, 3–4 relevant rules inlined from [`../../rules/AGENTS.md`](../../rules/AGENTS.md), and instructions to commit its artifact locally in its `share` worktree alongside a short rationale naming the alternatives it considered and rejected, posting `@coordinator [done] <sha> <cwd>` (spilling reports `> 4` KB to `<appDataDir>/brain/<conversation-id>/scratch/`).
+Add all N candidates in one turn via `swarm{action: "add", name: "cand-<n>", workspace: "share", brief: ...}`. Give each candidate `TARGET_CWD`, the task, shared grounding paths, its orthogonal design axis, 3–4 relevant principles from [`poteto-mode`](../poteto-mode/SKILL.md), and instructions to commit its artifact locally in its `share` worktree alongside a short rationale naming the alternatives it considered and rejected, posting `@coordinator [done] <sha> <cwd>` (spilling reports `> 4` KB to `<appDataDir>/brain/<conversation-id>/scratch/`).
 
 Do not expose sibling candidate identities or board traffic. If a candidate drops out or produces no output, proceed with N-1 and note the dropout.
 
@@ -58,7 +59,7 @@ Gate the synthesized artifact through an independent `verifier` (`workspace: "in
 
 If verification exposes a flaw the arena missed, either Phase A missed a requirement (reframe and re-run) or a losing candidate caught it and Phase E missed the graft (return to Phase E). Never paper over it.
 
-After independent `verifier` `PASS` and coordinator diff audit against [`../../rules/AGENTS.md`](../../rules/AGENTS.md), land the verified commit onto `TARGET_CWD` (`git -C <TARGET_CWD> fetch <synth_cwd> <sha> && git -C <TARGET_CWD> merge --no-edit FETCH_HEAD` or `cherry-pick`), confirm `git -C <TARGET_CWD> log -1`, and retire (`kill`) all candidates, `judge`, `synthesizer`, and `verifier`.
+After independent `verifier` `PASS` and coordinator diff audit against the active principles in [`poteto-mode`](../poteto-mode/SKILL.md) and structural red flags in [`architect`](../architect/SKILL.md), land the verified commit onto `TARGET_CWD` (`git -C <TARGET_CWD> fetch <synth_cwd> <sha> && git -C <TARGET_CWD> merge --no-edit FETCH_HEAD` or `cherry-pick`), confirm `git -C <TARGET_CWD> log -1`, and retire (`kill`) all candidates, `judge`, `synthesizer`, and `verifier`.
 
 ## Outputs
 

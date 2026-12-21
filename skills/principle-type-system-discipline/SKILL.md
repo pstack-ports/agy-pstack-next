@@ -2,6 +2,7 @@
 name: principle-type-system-discipline
 description: >-
   Apply when designing types, reviewing a function signature, or writing code in any statically-typed language. Make illegal states unrepresentable, brand semantic primitives, parse external data at boundaries, exhaust variants, derive from authoritative schemas. Use for /pstack:principle-type-system-discipline or /principle-type-system-discipline.
+disable-model-invocation: true
 ---
 
 # Type System Discipline
@@ -13,5 +14,3 @@ Make the compiler reject impossible states, mismatched primitives, and unhandled
 - **Derive types from authoritative schemas.** When a schema file owns a shape, derive the type from it instead of hand-rolling a parallel one.
 
 For TypeScript syntax, see the **typescript-best-practices** skill.
-
-Applies inline across regular sessions, `/swarm` worker briefs, `/boost`, and `/teamwork` without spawning a nested `swarm`. Summary rule index: [`rules/AGENTS.md`](../../rules/AGENTS.md).

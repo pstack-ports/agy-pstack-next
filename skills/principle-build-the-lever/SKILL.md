@@ -2,6 +2,7 @@
 name: principle-build-the-lever
 description: >-
   Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your swarm workers follow) instead of working by hand. The tool is the artifact a reviewer can rerun. Use for /pstack:principle-build-the-lever or /principle-build-the-lever.
+disable-model-invocation: true
 ---
 
 # Build the Lever
@@ -12,5 +13,3 @@ When the work isn't trivial, build the tool that does it (a codemod, script, gen
 - A deterministic tool beats fan-out. When you do fan out, write the recipe, the verification contract, and the fences as one skill the delegates read and cannot edit.
 - Applying this produces a file. No script, codemod, generator, or delegate skill in the diff means you didn't apply it. Commit it when the work outlives the session.
 - Build the smallest script that does or proves the job, never a framework.
-
-Applies inline across regular sessions, `/swarm` worker briefs, `/boost`, and `/teamwork` without spawning a nested `swarm`. Summary rule index: [`rules/AGENTS.md`](../../rules/AGENTS.md).

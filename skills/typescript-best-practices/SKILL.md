@@ -5,11 +5,12 @@ description: >-
   concrete syntax and patterns. Use when reading, writing, or reviewing any .ts
   or .tsx file, or for /pstack:typescript-best-practices and
   /typescript-best-practices.
+disable-model-invocation: true
 ---
 
 # TypeScript best practices
 
-Apply **Model the domain & type discipline** and **Boundary discipline** in [`../../rules/AGENTS.md`](../../rules/AGENTS.md) first.
+Apply [Model the Domain](../principle-model-the-domain/SKILL.md), [Type System Discipline](../principle-type-system-discipline/SKILL.md), and [Boundary Discipline](../principle-boundary-discipline/SKILL.md) first.
 
 For multi-file edits or repo-wide audits invoked directly in App/CLI, route execution through built-in `swarm` per [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md), passing `<plugin-dir>/skills/typescript-best-practices/SKILL.md` (and `references/patterns.md` when needed) in each worker's brief. When running inside `/boost`, `/teamwork`, an IDE extension, an active worker, or a single-file task, apply these rules and run typechecks/tests inline without spawning a nested `swarm` per the Embedded Context rule in [`swarm-contract.md`](../poteto-mode/references/swarm-contract.md).
 
@@ -26,7 +27,7 @@ For multi-file edits or repo-wide audits invoked directly in App/CLI, route exec
 | Type guards | Must verify the claim. A lying guard is worse than `as` because the bug hides behind a name that says it's safe. Name them `isX` or `hasX`. |
 | Exhaustiveness | Inline `const _exhaustive: never = x;` in default arms so the compiler errors when a new variant is added. |
 | `satisfies` over `as` | Validates the value without widening literal types. |
-| Boundary validation | Parse where data crosses in, into a named domain type. `Record<string, unknown>` (however spelled) stops at that parse. Trust types inside. See **Boundary discipline** in [`../../rules/AGENTS.md`](../../rules/AGENTS.md). |
+| Boundary validation | Parse where data crosses in, into a named domain type. `Record<string, unknown>` (however spelled) stops at that parse. Trust types inside. See [Boundary Discipline](../principle-boundary-discipline/SKILL.md). |
 | Schema-derived types | Reach for `Pick`/`Omit`/`Parameters`/`ReturnType`/`Awaited`/`typeof` before declaring a new interface. |
 | Object args | Pass objects, not positional, so argument order is self-documenting. Skip on hot paths (per-frame render, tokenizers, parsers). |
 | Real tests | Don't mock what you can run. Prefer the framework's real test primitives with leak/disposable checks, and verify UI in a running build. Mock only what you can't run locally. |

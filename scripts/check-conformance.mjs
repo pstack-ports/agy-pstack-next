@@ -16,7 +16,7 @@ const PLUGIN_JSON_ALLOWED_KEYS = new Set([
   "disabled",
 ]);
 
-const UNSUPPORTED_FM_KEYS = /^(paths|disable-model-invocation|alwaysApply|globs):/m;
+const UNSUPPORTED_FM_KEYS = /^(paths|alwaysApply|globs):/m;
 
 const SWARM_OVERRIDE_PATTERNS = [
   { code: "SWARM_OVERRIDE_DRIFT", re: /\bacross model families\b/i },
@@ -209,9 +209,7 @@ function sanitizeForLeakScan(relPath, text, manifest) {
     return text.replace(pinUrlRe, "UPSTREAM_PIN_URL");
   }
   if (relPath === "skills/poteto-mode/references/swarm-contract.md") {
-    return text
-      .replace(/\(built-in `swarm` sets `disable-model-invocation: true`\)/g, "(built-in swarm is hidden)")
-      .replace(/Never bypass `swarm` with `invoke_subagent` or `run_workflow`[^\n.]*\./g, "Never bypass swarm.");
+    return text.replace(/Never bypass `swarm` with `invoke_subagent` or `run_workflow`[^\n.]*\./g, "Never bypass swarm.");
   }
   return text;
 }
@@ -420,22 +418,39 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     }
   }
 
-  // 5. rules/AGENTS.md validation
-  const rulePath = join(root, "rules", "AGENTS.md");
-  if (!existsSync(rulePath)) {
-    push({ code: "PLUGIN_RULE_MISSING", file: "rules/AGENTS.md", detail: "rules/AGENTS.md must exist" });
+  // 4b. Root hooks.json validation
+  const hooksJsonPath = join(root, "hooks.json");
+  if (!existsSync(hooksJsonPath)) {
+    push({ code: "HOOKS_JSON_SCHEMA", file: "hooks.json", detail: "Root hooks.json must exist" });
   } else {
-    const ruleBuf = readFileSync(rulePath);
-    const ruleText = ruleBuf.toString("utf8");
-    if (/^---\r?\n/.test(ruleText)) {
-      push({ code: "PLUGIN_RULE_FRONTMATTER", file: "rules/AGENTS.md", line: 1, detail: "rules/AGENTS.md must not have YAML frontmatter" });
-    }
-    if (ruleBuf.byteLength > 24_000) {
-      push({ code: "PLUGIN_RULE_SIZE", file: "rules/AGENTS.md", detail: `rules/AGENTS.md is ${ruleBuf.byteLength} bytes (> 24000 limit)` });
+    try {
+      const hooksJson = JSON.parse(readFileSync(hooksJsonPath, "utf8"));
+      const preInv = hooksJson?.["poteto-mode-compaction"]?.PreInvocation;
+      if (!Array.isArray(preInv) || preInv.length === 0) {
+        push({
+          code: "HOOKS_JSON_SCHEMA",
+          file: "hooks.json",
+          detail: 'hooks.json must define "poteto-mode-compaction".PreInvocation handlers',
+        });
+      } else {
+        for (const h of preInv) {
+          if (typeof h?.command !== "string" || !h.command.trim()) {
+            push({ code: "HOOKS_JSON_SCHEMA", file: "hooks.json", detail: "PreInvocation handler missing command" });
+            continue;
+          }
+          for (const m of h.command.matchAll(/(?:\.\/)(scripts\/[^\s"']+)/g)) {
+            if (!existsSync(join(root, m[1]))) {
+              push({ code: "HOOKS_JSON_SCHEMA", file: "hooks.json", detail: `Referenced hook script missing: ${m[1]}` });
+            }
+          }
+        }
+      }
+    } catch (err) {
+      push({ code: "HOOKS_JSON_SCHEMA", file: "hooks.json", detail: `Invalid hooks.json: ${err.message}` });
     }
   }
 
-  // 6. Skill inventory, frontmatter, and tier contract
+  // 5. Skill inventory, frontmatter, and tier contract
   const skillsDir = join(root, "skills");
   const actualSkills = existsSync(skillsDir)
     ? readdirSync(skillsDir, { withFileTypes: true })
@@ -485,6 +500,36 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     if (badFm) {
       push({ code: "UNSUPPORTED_FRONTMATTER", file: relSkill, detail: `Unsupported frontmatter key "${badFm[1]}"` });
     }
+    const expectDisableModelInvocation = manifest.skills[dir]?.allowModelInvocation !== true;
+    const hasDisableModelInvocation = /^disable-model-invocation:\s*true$/m.test(fm);
+    if (expectDisableModelInvocation && !hasDisableModelInvocation) {
+      push({
+        code: "SKILL_FRONTMATTER",
+        file: relSkill,
+        detail: 'Missing "disable-model-invocation: true" (required to match upstream explicit-invocation contract)',
+      });
+    } else if (!expectDisableModelInvocation && hasDisableModelInvocation) {
+      push({
+        code: "SKILL_FRONTMATTER",
+        file: relSkill,
+        detail: 'Unexpected "disable-model-invocation: true" when allowModelInvocation is enabled',
+      });
+    }
+    if (upstream) {
+      const upSkillPath = join(upstream, relSkill);
+      if (existsSync(upSkillPath)) {
+        const upContent = readFileSync(upSkillPath, "utf8");
+        const upFm = upContent.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/)?.[1] ?? "";
+        const upHasDmi = /^disable-model-invocation:\s*true$/m.test(upFm);
+        if (upHasDmi !== hasDisableModelInvocation) {
+          push({
+            code: "SKILL_FRONTMATTER",
+            file: relSkill,
+            detail: `disable-model-invocation (${hasDisableModelInvocation}) !== upstream (${upHasDmi})`,
+          });
+        }
+      }
+    }
 
     const tier = manifest.skills[dir]?.tier;
     const expectedRef = dir === "poteto-mode" ? "references/swarm-contract.md" : "../poteto-mode/references/swarm-contract.md";
@@ -515,13 +560,6 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
         push({ code: "SKILL_TIER_CONTRACT", file: relSkill, detail: "Inline skill must not call swarm{action:...}" });
       }
     } else if (tier === "principle") {
-      if (!content.includes("(../../rules/AGENTS.md)")) {
-        push({
-          code: "SKILL_TIER_CONTRACT",
-          file: relSkill,
-          detail: "Principle skill must link (../../rules/AGENTS.md)",
-        });
-      }
       if (/swarm\{\s*action\s*:/i.test(content)) {
         push({ code: "SKILL_TIER_CONTRACT", file: relSkill, detail: "Principle skill must not call swarm{action:...}" });
       }
@@ -540,7 +578,7 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     for (const req of [
       "<appDataDir>/builtin/skills/native_swarm/SKILL.md",
       "Embedded & Non-Swarm Contexts",
-      "(orchestrator-interop.md)",
+      "Cross-Orchestrator Interop",
       "swarm_pane",
     ]) {
       if (!sc.includes(req)) {
@@ -548,14 +586,10 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
       }
     }
   }
-  const pstackSkillPath = join(root, "skills/poteto-mode/SKILL.md");
-  if (existsSync(pstackSkillPath) && !readFileSync(pstackSkillPath, "utf8").includes("references/orchestrator-interop.md")) {
-    push({ code: "SWARM_CONTRACT_INVARIANT", file: "skills/poteto-mode/SKILL.md", detail: "Must reference references/orchestrator-interop.md" });
-  }
 
   // 8. Broken relative links across markdown files
   const allLocalFiles = walkFiles(root);
-  const mdFiles = allLocalFiles.filter((f) => f === "README.md" || f === "PORTING.md" || f.startsWith("rules/") || f.startsWith("skills/")).filter((f) => f.endsWith(".md") && !f.includes("/scripts/test/"));
+  const mdFiles = allLocalFiles.filter((f) => f === "README.md" || f === "PORTING.md" || f.startsWith("skills/")).filter((f) => f.endsWith(".md") && !f.includes("/scripts/test/"));
   for (const rel of mdFiles) {
     const text = readFileSync(join(root, rel), "utf8");
     for (const m of text.matchAll(/\]\((?!https?:|mailto:|file:|customization:)([^)#]+)(?:#[^)]*)?\)/g)) {
@@ -566,7 +600,7 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
     }
   }
 
-  // 9. Leak & drift scans across plugin.json, README.md, rules/, skills/**/*.md, statechart/scripts/package.json
+  // 9. Leak & drift scans across plugin.json, README.md, skills/**/*.md, statechart/scripts/package.json
   const upstreamSkillLeakRe = buildUpstreamSkillLeakRe(manifest);
   const scanTargets = [
     "plugin.json",

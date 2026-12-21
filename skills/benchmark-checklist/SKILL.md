@@ -5,6 +5,7 @@ description: >-
   relevance, and whether the work happened) before reporting or acting on it.
   Use for /pstack:benchmark-checklist, /benchmark-checklist, or whenever you run
   a benchmark or report a measured speedup or regression.
+disable-model-invocation: true
 ---
 
 # Benchmark checklist
@@ -42,4 +43,4 @@ When running inside `/boost`, `/teamwork`, an IDE extension, an active worker, o
 
 - Vet the [Perf issue playbook](../poteto-mode/playbooks/perf-issue.md)'s baseline before the playbook plans from it, and every number after that.
 - Vet the [Hillclimb playbook](../poteto-mode/playbooks/hillclimb.md)'s harness before it is frozen. The frozen harness then prints error and work counts, so each keep-or-revert checks questions 4 and 7 for free.
-- Ground every claim in [Explain the Number](../principle-explain-the-number/SKILL.md) and [`rules/AGENTS.md`](../../rules/AGENTS.md).
+- Ground every claim in [Explain the Number](../principle-explain-the-number/SKILL.md).

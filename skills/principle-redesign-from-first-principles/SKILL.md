@@ -2,6 +2,7 @@
 name: principle-redesign-from-first-principles
 description: >-
   Apply when integrating a new requirement into an existing design. Use for /pstack:principle-redesign-from-first-principles or /principle-redesign-from-first-principles.
+disable-model-invocation: true
 ---
 
 # Redesign From First Principles
@@ -14,5 +15,3 @@ When integrating a change, don't bolt it onto the existing design. Redesign as i
 - Think about the whole redesign, then deliver it incrementally
 
 This is the method for preserving option value when integrating changes into an existing design.
-
-Applies inline across regular sessions, `/swarm` worker briefs, `/boost`, and `/teamwork` without spawning a nested `swarm`. Summary rule index: [`rules/AGENTS.md`](../../rules/AGENTS.md).

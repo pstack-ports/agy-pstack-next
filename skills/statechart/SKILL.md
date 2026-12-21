@@ -7,6 +7,7 @@ description: >-
   /pstack:statechart, /statechart, or to show a bug as a path through
   states across /poteto-mode, /arena, /interrogate, and formal verification
   skills.
+disable-model-invocation: true
 ---
 
 # Statechart

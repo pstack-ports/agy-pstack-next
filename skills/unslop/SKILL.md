@@ -4,6 +4,7 @@ description: >-
   Cut AI tells, filler, hedging, and formatting slop from any writing while
   preserving meaning and intended tone. Use for /pstack:unslop, /unslop, or
   when polishing replies, docs, PR descriptions, or commit messages.
+disable-model-invocation: true
 ---
 
 # Unslop

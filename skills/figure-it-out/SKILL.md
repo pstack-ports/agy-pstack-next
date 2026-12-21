@@ -5,6 +5,7 @@ description: >-
   ambitious multi-part change, or work a human reviews after stepping away.
   Scales rigor to the task, runs a hypothesis loop, and logs decisions. Use for
   /pstack:figure-it-out, /figure-it-out, or "figure it out".
+disable-model-invocation: true
 ---
 
 # Figure it out
@@ -14,11 +15,11 @@ When the task matches no playbook, design one. The deliverable before any code i
 ## Runtime modes (`swarm`, `/boost`, `/teamwork`, inline)
 
 - **Swarm-native default:** Coordinate parallel phases, probes, and independent verification through Antigravity's built-in `swarm` per [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md). Every worker kickoff opens with `Read <plugin-dir>/skills/poteto-mode/worker.md before anything else.`, and the coordinator stays the sole writer of the decision trail.
-- **Embedded & non-swarm contexts (`/boost`, `/teamwork`, IDE extension, active worker turn, or single-session run):** Execute the phases below inline without spawning a nested `swarm`. When a multi-day milestone campaign is better driven as `/teamwork` milestone succession, hand off the locked `.agents/skills/verify-*` oracle, active `decisions.tsv` path, and scope via [`../poteto-mode/references/orchestrator-interop.md`](../poteto-mode/references/orchestrator-interop.md).
+- **Embedded & non-swarm contexts (`/boost`, `/teamwork`, IDE extension, active worker turn, or single-session run):** Execute the phases below inline without spawning a nested `swarm`. When a multi-day milestone campaign is better driven as `/teamwork` milestone succession, hand off the locked `.agents/skills/verify-*` oracle, active `decisions.tsv` path, and scope via Section 4 of [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md).
 
 ## Start
 
-Open `update_steps` whose first item is to read the Principles section of [`poteto-mode`](../poteto-mode/SKILL.md) (summarized in [`rules/AGENTS.md`](../../rules/AGENTS.md)). Then add the phases below as steps.
+Open `update_steps` whose first item is to read the Principles section of [`poteto-mode`](../poteto-mode/SKILL.md). Then add the phases below as steps.
 
 ## Phase A: Frame
 

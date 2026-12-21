@@ -4,6 +4,7 @@ description: >-
   Make a task deeper, not bigger, by naming what a top practitioner would do,
   start from, use, and prove, then rewrite the prompt. Use for /pstack:sharpen
   or /sharpen.
+disable-model-invocation: true
 ---
 
 # Sharpen

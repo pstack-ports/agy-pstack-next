@@ -2,6 +2,7 @@
 name: principle-foundational-thinking
 description: >-
   Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right so downstream code becomes obvious. Use for /pstack:principle-foundational-thinking or /principle-foundational-thinking.
+disable-model-invocation: true
 ---
 
 # Foundational Thinking
@@ -11,5 +12,3 @@ Get the data shape right before writing logic. Define core types early, trace ev
 Before sharing state between actors, ask what happens if another actor modifies it concurrently. If the answer is not "nothing", isolate.
 
 Scaffold first. Whatever helps every later phase (CI, tests, shared types) goes first, after removing dead code. Keep commits small and single-purpose.
-
-Applies inline across regular sessions, `/swarm` worker briefs, `/boost`, and `/teamwork` without spawning a nested `swarm`. Summary rule index: [`rules/AGENTS.md`](../../rules/AGENTS.md).

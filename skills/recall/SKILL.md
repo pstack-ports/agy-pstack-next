@@ -7,6 +7,7 @@ description: >-
   /pstack:recall, /recall, "recall my work on X", "catch me up", "what have I
   been working on", or "where did I leave off" before starting or resuming
   work.
+disable-model-invocation: true
 ---
 
 # Recall

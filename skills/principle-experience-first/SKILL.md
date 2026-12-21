@@ -2,6 +2,7 @@
 name: principle-experience-first
 description: >-
   Apply when product, UX, or feature-scope tradeoffs come up. Choose user delight over implementation convenience; ship fewer polished features over more rough ones. Use for /pstack:principle-experience-first or /principle-experience-first.
+disable-model-invocation: true
 ---
 
 # Experience First
@@ -17,5 +18,3 @@ When implementation convenience conflicts with user delight, choose delight.
 The user is whoever consumes the work. For a UI that is the end user. For a library or an internal API it is the colleague who imports it. The engineer who maintains the code next is a user too. Weigh their experience the same way, and explain impact from their perspective.
 
 Foundations should serve the experience. Foundational thinking governs the *sequence* of work. This principle governs the *target*.
-
-Applies inline across regular sessions, `/swarm` worker briefs, `/boost`, and `/teamwork` without spawning a nested `swarm`. Summary rule index: [`rules/AGENTS.md`](../../rules/AGENTS.md).

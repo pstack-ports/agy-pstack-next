@@ -2,6 +2,7 @@
 name: principle-minimize-reader-load
 description: >-
   Apply when reviewing or shaping code that's hard to trace. Count layers between question and answer, and hidden state in the reader's head; collapse one-caller wrappers and shrink mutable scope. Use for /pstack:principle-minimize-reader-load or /principle-minimize-reader-load.
+disable-model-invocation: true
 ---
 
 # Minimize Reader Load
@@ -13,5 +14,3 @@ Reader load is the work a reader must do to understand code. It has two independ
 - Name an invariant once at the boundary, not in every consumer.
 
 The test: can a new reader answer "where does X come from?" and "what can change X?" in under 30 seconds? If not, cut layers or cut state.
-
-Applies inline across regular sessions, `/swarm` worker briefs, `/boost`, and `/teamwork` without spawning a nested `swarm`. Summary rule index: [`rules/AGENTS.md`](../../rules/AGENTS.md).

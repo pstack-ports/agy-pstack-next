@@ -1,6 +1,6 @@
 # TypeScript patterns
 
-Code examples for each rule in [`../SKILL.md`](../SKILL.md). The underlying principles are language-agnostic. See **Model the domain & type discipline** and **Boundary discipline** in [`../../../rules/AGENTS.md`](../../../rules/AGENTS.md).
+Code examples for each rule in [`../SKILL.md`](../SKILL.md). The underlying principles are language-agnostic. See [Model the Domain](../../principle-model-the-domain/SKILL.md), [Type System Discipline](../../principle-type-system-discipline/SKILL.md), and [Boundary Discipline](../../principle-boundary-discipline/SKILL.md).
 
 ## Branded types
 
@@ -273,7 +273,7 @@ const config = { theme: "dark", cols: 3 } satisfies Config;
 
 ## Boundary validation
 
-Validate once where data crosses in. Trust types inside. See **Boundary discipline** in [`../../../rules/AGENTS.md`](../../../rules/AGENTS.md).
+Validate once where data crosses in. Trust types inside. See [Boundary Discipline](../../principle-boundary-discipline/SKILL.md).
 
 - **Wire formats** (proto, JSON-RPC): parse with `ignoreUnknownFields` so forward-compatible changes don't break old clients.
 - **Persisted JSON:** versioned blob with a try/catch around the parse.
