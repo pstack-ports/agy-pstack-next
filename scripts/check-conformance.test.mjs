@@ -70,13 +70,13 @@ const faultCases = [
     name: "03: agent-transcripts/ Cursor path leak",
     code: "CURSOR_PATH_LEAK",
     inject: (root) =>
-      mutateFile(root, "skills/understand/SKILL.md", (s) => `${s}\nInspect agent-transcripts/ for runs.\n`),
+      mutateFile(root, "skills/why/SKILL.md", (s) => `${s}\nInspect agent-transcripts/ for runs.\n`),
   },
   {
-    name: "04: disable-model-invocation frontmatter leak",
+    name: "04: globs frontmatter leak",
     code: "UNSUPPORTED_FRONTMATTER",
     inject: (root) =>
-      mutateFile(root, "skills/reframe/SKILL.md", (s) => s.replace("name: reframe\n", "name: reframe\ndisable-model-invocation: true\n")),
+      mutateFile(root, "skills/reframe/SKILL.md", (s) => s.replace("name: reframe\n", 'name: reframe\nglobs: ["**/*.ts"]\n')),
   },
   {
     name: "05: paths frontmatter leak",
@@ -96,7 +96,7 @@ const faultCases = [
     name: "07: Cursor Task tool / generalPurpose leak",
     code: "CURSOR_TOOL_LEAK",
     inject: (root) =>
-      mutateFile(root, "skills/crucible/SKILL.md", (s) => `${s}\nSpawn generalPurpose via the Task tool.\n`),
+      mutateFile(root, "skills/arena/SKILL.md", (s) => `${s}\nSpawn generalPurpose via the Task tool.\n`),
   },
   {
     name: "08: @cursor-skill/ package name leak",
@@ -107,22 +107,22 @@ const faultCases = [
       ),
   },
   {
-    name: "09: upstream /poteto-help and principle-* skill leak",
+    name: "09: dropped upstream /setup-pstack and poteto-agent leak",
     code: "UPSTREAM_SKILL_LEAK",
     inject: (root) =>
-      mutateFile(root, "skills/poteto-mode/SKILL.md", (s) => `${s}\nApply principle-boundary-discipline inside /poteto-help.\n`),
+      mutateFile(root, "skills/poteto-mode/SKILL.md", (s) => `${s}\nSpawn poteto-agent after running /setup-pstack.\n`),
   },
   {
     name: "10: hardcoded model slug leak",
     code: "MODEL_SLUG_LEAK",
     inject: (root) =>
-      mutateFile(root, "skills/crucible/SKILL.md", (s) => `${s}\nDefault runner: claude-opus-5-5-xhigh-fast.\n`),
+      mutateFile(root, "skills/arena/SKILL.md", (s) => `${s}\nDefault runner: claude-opus-5-5-xhigh-fast.\n`),
   },
   {
     name: "11: swarm override & cross-vendor judge leak",
     code: "SWARM_OVERRIDE_DRIFT",
     inject: (root) =>
-      mutateFile(root, "skills/crucible/SKILL.md", (s) => `${s}\nPick a judge from another vendor via action: "models".\n`),
+      mutateFile(root, "skills/arena/SKILL.md", (s) => `${s}\nPick a judge from another vendor via action: "models".\n`),
   },
   {
     name: "12: non-swarm invoke_subagent / subagent leak",
@@ -151,7 +151,7 @@ const faultCases = [
     code: "SKILL_TIER_CONTRACT",
     inject: (root) =>
       mutateFile(root, "skills/interrogate/SKILL.md", (s) =>
-        s.replaceAll("../poteto-mode/references/swarm-contract.md", "../poteto-mode/references/orchestrator-interop.md"),
+        s.replaceAll("../poteto-mode/references/swarm-contract.md", "../poteto-mode/worker.md"),
       ),
   },
   {
@@ -163,16 +163,18 @@ const faultCases = [
       ),
   },
   {
-    name: "17: YAML frontmatter added to rules/AGENTS.md",
-    code: "PLUGIN_RULE_FRONTMATTER",
-    inject: (root) =>
-      mutateFile(root, "rules/AGENTS.md", (s) => `---\ndescription: test\n---\n${s}`),
+    name: "17: forbidden rules/ directory re-introduced",
+    code: "LEGACY_PATH",
+    inject: (root) => {
+      mkdirSync(path.join(root, "rules"), { recursive: true });
+      writeFileSync(path.join(root, "rules/AGENTS.md"), "# Rules\n");
+    },
   },
   {
-    name: "18: rules/AGENTS.md exceeds 24,000 bytes",
-    code: "PLUGIN_RULE_SIZE",
+    name: "18: principle-tier skill calling swarm{action:...}",
+    code: "SKILL_TIER_CONTRACT",
     inject: (root) =>
-      mutateFile(root, "rules/AGENTS.md", (s) => `${s}\n${"x".repeat(25_000)}\n`),
+      mutateFile(root, "skills/principle-prove-it-works/SKILL.md", (s) => `${s}\nSpawn via swarm{action: "add"}.\n`),
   },
   {
     name: "19: unsupported $schema field in plugin.json",
@@ -309,8 +311,8 @@ const faultCases = [
       mutateFile(root, "PORTING.md", (s) =>
         s
           .replace(
-            "| `skills/why/SKILL.md` | `folded` | `skills/understand/SKILL.md` |",
-            "| `skills/future-dropped/SKILL.md` | `dropped` | — | Dropped |\n| `skills/why/SKILL.md` | `folded` | `skills/understand/SKILL.md` |",
+            "| `skills/why/SKILL.md` | `adapted` | `skills/why/SKILL.md` |",
+            "| `skills/future-dropped/SKILL.md` | `dropped` | — | Dropped |\n| `skills/why/SKILL.md` | `adapted` | `skills/why/SKILL.md` |",
           )
           .replace(
             '    "skills/why/SKILL.md":',
@@ -319,6 +321,25 @@ const faultCases = [
       );
       mutateFile(root, "skills/poteto-mode/SKILL.md", (s) => `${s}\nDelegate to /future-dropped.\n`);
     },
+  },
+  {
+    name: "37: missing disable-model-invocation: true on skill",
+    code: "SKILL_FRONTMATTER",
+    inject: (root) =>
+      mutateFile(root, "skills/reframe/SKILL.md", (s) => s.replace("disable-model-invocation: true\n", "")),
+  },
+  {
+    name: "38: forbidden orchestrator-interop.md re-introduced",
+    code: "LEGACY_PATH",
+    inject: (root) => {
+      writeFileSync(path.join(root, "skills/poteto-mode/references/orchestrator-interop.md"), "# Interop\n");
+    },
+  },
+  {
+    name: "39: hooks.json referencing missing script",
+    code: "HOOKS_JSON_SCHEMA",
+    inject: (root) =>
+      mutateFile(root, "hooks.json", (s) => s.replace("./scripts/poteto-mode-hook.mjs", "./scripts/missing-hook.mjs")),
   },
 ];
 
@@ -330,6 +351,8 @@ function makeSynthUpstream(root, tmp) {
     s.replace("@pstack/statechart", "@cursor-skill/statechart"),
   );
   cpSync(path.join(root, "skills/statechart/references"), path.join(upSynth, "skills/statechart/references"), { recursive: true });
+  cpSync(path.join(root, "skills/show-me-your-work/references"), path.join(upSynth, "skills/show-me-your-work/references"), { recursive: true });
+  cpSync(path.join(root, "skills/show-me-your-work/scripts"), path.join(upSynth, "skills/show-me-your-work/scripts"), { recursive: true });
   writeFileSync(path.join(upSynth, ".gitignore"), readFileSync(path.join(root, ".gitignore")));
   writeFileSync(path.join(upSynth, "LICENSE"), readFileSync(path.join(root, "LICENSE")));
   mkdirSync(path.join(upSynth, "assets"), { recursive: true });

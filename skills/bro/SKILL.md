@@ -4,6 +4,7 @@ description: >-
   Restates the last assistant reply or a named passage in plain everyday human
   language with zero technical jargon. Use for /pstack:bro, /bro,
   "speak human", "plain English", or "explain that without jargon".
+disable-model-invocation: true
 ---
 
 # Bro

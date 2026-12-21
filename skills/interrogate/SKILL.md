@@ -1,40 +1,50 @@
 ---
 name: interrogate
 description: >-
-  Break a diff or design with executable failing reproductions in isolated share
-  worktrees and prove transitive caller, wire-schema, and mixed-version rollout
-  safety. Use for /pstack:interrogate, /interrogate, "break this",
-  "adversarial review", "stress test this diff", or "blast radius".
+  Run adversarial exploit writers across orthogonal fault surfaces in isolated
+  swarm worktrees to break a change or design, keeping only findings proven by
+  an executed run and verified independently. Use for /pstack:interrogate,
+  /interrogate, "adversarial review", "break this", "challenge this", "stress
+  test this code", "find blind spots", or "tear this apart".
+disable-model-invocation: true
 ---
 
 # Interrogate
 
-Follow built-in `swarm` and [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md) to break a change or design with executed reproductions and prove transitive caller, wire-schema, and rollout safety without modifying `TARGET_CWD`.
+Follow built-in `swarm` and [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md). Adversaries try to break a change or design inside isolated `workspace: "share"` worktrees without modifying `TARGET_CWD`. A finding survives only when an executed run proves it and an independent `verifier` reproduces it. Report verified findings only; do **not** apply fixes.
 
-## Phase 1. Lock Scope, Intent & Primary Safety Fact
+## 1. Frame Scope & Plain-English Intent
 
-1. **Scope.** From a quick read-only check on `TARGET_CWD` (`merge-base HEAD origin/HEAD`—or `main`—plus `status --short`), state the target commits/files, behavioral intent, and the single **primary safety hypothesis** making the change look safe (e.g., *"old readers ignore unknown enum variants"*). If `TARGET_CWD` has uncommitted edits, instruct `share` workers to apply `git -C <TARGET_CWD> diff HEAD | git apply` (plus any untracked target files) inside their disposable worktrees. External diffs, branches, or patch sets produced in `/boost` or `/teamwork` (including `~/teamwork_projects/*` exports) can likewise be checked out or applied inside disposable `share` worktrees against `TARGET_CWD` before landing.
+1. **Resolve scope.** Anchor `TARGET_CWD` via `git rev-parse --show-toplevel`. Use the scope the user names; otherwise use the branch diff from its merge base with the base branch (`origin/HEAD` or `main`) through the working tree.
+2. **Restate intent in plain English.** From the user's message, commits, and PR description, state what the change is supposed to do in plain, jargon-free English. Ask the user before fanning out if the behavioral intent is genuinely unclear.
+3. **Sync uncommitted or external changes cleanly.** If `TARGET_CWD` has uncommitted edits, instruct every `workspace: "share"` adversary to apply `git -C <TARGET_CWD> diff HEAD | git apply` (plus copy any untracked target files) inside its disposable worktree. External diffs, branches, or patch sets produced in `/boost` or `/teamwork` can likewise be checked out or applied inside disposable `share` worktrees against `TARGET_CWD` before landing, handing verified failure reports back via Section 4 of [`../poteto-mode/references/swarm-contract.md`](../poteto-mode/references/swarm-contract.md).
 
-## Phase 2. Fan Out Orthogonal Fault Surfaces
+## 2. Fan Out Orthogonal Fault Surfaces
 
-Split workers across orthogonal failure surfaces:
+Spawn adversaries in one turn via `swarm{action: "add", name: "<role>", workspace: "share", brief: ...}` on the inherited session model (omit `model` unless the user explicitly asks for other models), split across orthogonal fault surfaces:
 
-1. **Adversarial exploit writers (`adv-logic`, `adv-boundary`, optional `adv-race` in `workspace: "share"`):**
-   - **`adv-logic`:** State invariants, off-by-one bounds, partial-failure rollback, idempotency, and ordering races (pass `<plugin-dir>/skills/statechart/SKILL.md` when protocol interleavings warrant a TLA+ statechart).
-   - **`adv-boundary`:** Untrusted inputs, auth/permission gates, resource leaks, timeouts, and live UI/CLI journeys in isolated per-run dirs and ephemeral ports.
-   - Every `adv-*` executes real failing tests, fuzz probes, or CLI reproductions in its `share` worktree; style opinions and unexecuted prose critiques are banned.
-2. **Transitive blast-radius mapper (`blast` in `workspace: "inherit"`):**
-   - Walk 2–3 hops upstream/downstream across callers and pinned dependencies in `TARGET_CWD`.
-   - Check cancellation, shutdown order, wire/RPC/DB schemas, feature-flag combinations, and **mixed-version rollout skew** (`old reader + new writer`, `new reader + old writer`), pushing the primary safety hypothesis up the 5-rung proof ladder: `(1) claim -> (2) file:line -> (3) state walkthrough -> (4) executed read-only probe -> (5) live E2E repro`.
+- **`adv-logic`:** State invariants, off-by-one bounds, partial-failure rollback, idempotency, error handling, and domain-rule violations.
+- **`adv-boundary`:** Untrusted inputs, auth/permission gates, wire/RPC/DB schema edges, timeouts, resource leaks, and live CLI/UI/API journeys in per-run temp dirs (`mktemp -d "${TMPDIR:-/tmp}/pstack-XXXXXX"`) and ephemeral ports (`--port 0`).
+- **`adv-race` *(optional — include for concurrent, async, retry, or multi-actor changes)*:** Ordering interleavings, cancellation, teardown races, and protocol state violations (pass resolved `<plugin-dir>/skills/statechart/SKILL.md` when a TLA+ counterexample trace fits).
 
-## Phase 3. `#seq` Deduplication & Peer Exploit Chaining
+Give every adversary the scope, `TARGET_CWD` sync steps, the plain-English intent restatement, and this mandate:
 
-- Workers post unaddressed `[CLAIM] <file:line> <bug>` lines on discovery and check `read_board{since}` before starting a new target so peers deduplicate without extra wakeups.
-- When `blast` spots a caller or schema hazard, it rings `@adv-boundary` or `@adv-logic` directly (citing `#seq`) to turn the trace into an executed failing test.
+> Break this change without touching `TARGET_CWD`. Prove every finding with a real run against the real code: a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe against the current tree. Keep all repros inside your own `share` worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run — style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
 
-## Phase 4. `verifier` Survival Gate & Report
+**`#seq` deduplication:** Instruct adversaries to post an unaddressed `[CLAIM] <file:line> <bug>` line on discovery and check `read_board{since}` before starting a new target so peers avoid duplicating reproductions without waking each other via `@mention`.
 
-Keep `adv-*` in `waiting` while an independent `verifier` (`workspace: "inherit"`) reruns each `<adv_cwd>` reproduction and audits each `blast` trace:
+When a change also carries wide transitive caller or mixed-version rollout risk beyond executed fault probing, pair with [`/blast-radius`](../blast-radius/SKILL.md).
 
-1. **Survival rule:** Keep a finding **only** when (a) an executed command/test reproduces the failure against real code and violates intent, or (b) for multi-version skew / pre-code specs, exact `file:line` traces on both sides prove the break.
-2. Merge duplicate root causes, drop unproved claims with per-worker counts, `kill` `adv-*`, `blast`, and `verifier` without merging exploit code into `TARGET_CWD`, and report: **Intent**, **Core Safety Fact** (proof rung 1–5), **Verified Findings** (severity-ordered with repro commands), **Cleared Blast-Radius Paths**, and **Dropped Claims**.
+## 3. Independent `verifier` Survival Gate
+
+Keep `adv-*` in `waiting` (do **not** `kill` their `share` worktrees yet) while spawning one independent `verifier` (`workspace: "inherit"`, fresh conversation on the inherited session model) citing the adversaries' `#seq` reports.
+
+1. `verifier` reruns every reported command inside the originating `<adv_cwd>` and audits that the repro exercises real code without test tampering or fabricated setup.
+2. **Survival rule:** Keep a finding **only** when the rerun reproduces the failure and the failure breaks the stated intent. Drop everything else. Merge findings that share a root cause.
+3. Never merge exploit commits into `TARGET_CWD`. Retire (`kill`) all `adv-*` workers and `verifier` once verification finishes.
+
+## 4. Output
+
+- **Intent:** the plain-English restatement.
+- **Verified Findings:** severity-ordered; for each finding, the exact command, observed output, how it breaks the intent, and which adversary or adversaries found it. Write `no verified findings` when none survive.
+- **Dropped:** per adversary, the count of dropped findings and why.

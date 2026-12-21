@@ -8,6 +8,7 @@ description: >-
   for /pstack:maintain-formal-verification-skill,
   /maintain-formal-verification-skill, "is the model still true to the code",
   or after merges and refactors that touched verified code without rechecking it.
+disable-model-invocation: true
 ---
 
 # Maintain a formal verification skill

@@ -70,6 +70,7 @@ jobs:
           HOME="$AGY_HOME" agy plugin list --json > "$AGY_HOME/plugins.json"
           node scripts/check-conformance.mjs --plugins-json "$AGY_HOME/plugins.json"
           node --test scripts/check-conformance.test.mjs
+          node --test scripts/poteto-mode-hook.test.mjs
 
       - name: Setup Java
         uses: actions/setup-java@v4

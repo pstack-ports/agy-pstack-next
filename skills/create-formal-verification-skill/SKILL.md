@@ -8,6 +8,7 @@ description: >-
   /create-formal-verification-skill, "model-check this race", "prove this
   invariant", or when concurrency, retries, state machines, parsers, or unsafe
   code need more than tests.
+disable-model-invocation: true
 ---
 
 # Create a formal verification skill

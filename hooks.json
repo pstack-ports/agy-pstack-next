@@ -1,0 +1,11 @@
+{
+  "poteto-mode-compaction": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./scripts/poteto-mode-hook.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}
