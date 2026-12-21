@@ -11,7 +11,7 @@ This file is the live refinement contract, translation specification, and cold-s
 | Upstream repository | `cursor/plugins` (`pstack/`) |
 | Base audited commit | `2f87c854fe` (`0.15.43`) |
 | Current synced commit | `aa9d1dfec8` (`0.15.51`, `HEAD` at `ecaecf2a4b` has no later `pstack/` commits) |
-| Downstream version | `4.0.0` (`plugin.json`, plugin `pstack`, repo `pstack-ports/agy-pstack-next`) |
+| Downstream version | `4.1.0` (`plugin.json`, plugin `pstack`, repo `pstack-ports/agy-pstack-next`) |
 
 ### Baseline Audit (`2f87c854fe..HEAD`, Before Remediation)
 
@@ -32,6 +32,7 @@ This file is the live refinement contract, translation specification, and cold-s
 - **`2f87c854fe..eb55343ae3` (`0.15.43 -> 0.15.50`, downstream `3.5.0`):** Synced `0b46ec399d`, `2dd5c0ccc5`, `9e278fe4d4`, `4d5593ed7f`, `eb55343ae3`; dropped `e58dd04360`, `dd24b67072` (autonomous Gemini 4 Neon panel model overrides).
 - **`eb55343ae3..aa9d1dfec8` (`0.15.50 -> 0.15.51`, downstream `3.6.0`, clean-room cold replay `ebb6243`):** Ported `skills/no-prose/SKILL.md` (`dual` tier), folded `eval.md` deterministic-first / swapped-order / verbosity controls into `skills/crucible/SKILL.md` + `skills/no-prose/SKILL.md`, and recorded `dropped`/`superseded` delta on `.cursor-plugin/plugin.json`, `docs/guide/09-make-it-yours.md`, `skills/poteto-help/SKILL.md`, and `skills/poteto-help/references/recipes.md`. Six cold-replay friction points surfaced in `PORTING.md` were resolved in the integration commit.
 - **`3.6.0 -> 4.0.0` (plugin & coordinator skill rename):** Shortened plugin `name`/`displayName` in `plugin.json` from `agy-pstack-next` to `pstack` (keeping repo `pstack-ports/agy-pstack-next`), renamed `skills/pstack/` -> `skills/poteto-mode/` (`/pstack:poteto-mode`, `/poteto-mode`) promoting `skills/poteto-mode/SKILL.md` from `folded` to `adapted`, updated skill slash names (`/pstack:<skill>`) and `@pstack/statechart`.
+- **`4.0.0 -> 4.1.0` (restore `/sharpen` & AGY-native `/show-me-your-work`):** Promoted `skills/sharpen/SKILL.md` (`inline` tier) and `skills/show-me-your-work/` (`dual` tier: coordinator-owned TSV trail audited against `transcript.jsonl` + `board.jsonl` + `members.json` via fresh `trail-auditor` in `swarm` or inline + `Auditor`/challenge audit in `/boost` & `/teamwork`, keeping `references/decision-log-template.tsv` and `scripts/log.sh` `verbatim`) from `dropped` to active skills, and wired `/show-me-your-work` into `poteto-mode`, `swarm-contract.md`, and `orchestrator-interop.md`.
 
 ---
 
@@ -116,8 +117,10 @@ Dispositions:
 | `skills/reflect/SKILL.md` | `dropped` | — | Superseded by Antigravity's built-in `/learn` slash command. |
 | `skills/reframe/SKILL.md` | `adapted` | `skills/reframe/SKILL.md` | `inline` tier: zero-side-effect expert-terminology & problem-disambiguation skill, drops `disable-model-invocation`. |
 | `skills/setup-pstack/SKILL.md` | `dropped` | — | Eliminated by native `swarm` single-model inheritance and zero-setup installation. |
-| `skills/sharpen/SKILL.md` | `dropped` | — | Prompt-rewriting wrapper omitted from core engineering kit. |
-| `skills/show-me-your-work/` | `dropped` | — | Decision-log TSV skill omitted from core engineering kit. |
+| `skills/sharpen/SKILL.md` | `adapted` | `skills/sharpen/SKILL.md` | `inline` tier: zero-side-effect prompt-deepening rewrite skill, drops `disable-model-invocation`. |
+| `skills/show-me-your-work/SKILL.md` | `adapted` | `skills/show-me-your-work/SKILL.md` | `dual` tier: coordinator-owned append-only TSV trail audited against `transcript.jsonl` + `board.jsonl` + `members.json` via fresh `trail-auditor` (`swarm`) or inline + challenge/`Auditor` pass (`/boost`, `/teamwork`), drops `disable-model-invocation`, `~/.cursor`, `agent-transcripts/`, and cross-vendor mandates. |
+| `skills/show-me-your-work/references/decision-log-template.tsv` | `verbatim` | `skills/show-me-your-work/references/decision-log-template.tsv` | Exact 6-column TSV header template (`ts`, `phase`, `decision`, `why`, `evidence`, `result`). |
+| `skills/show-me-your-work/scripts/log.sh` | `verbatim` | `skills/show-me-your-work/scripts/log.sh` | Exact executable bash appender stamping UTC `ts`, stripping tabs/newlines, and escaping spreadsheet formula prefixes (`=`, `+`, `-`, `@`). |
 | `skills/statechart/SKILL.md` | `adapted` | `skills/statechart/SKILL.md` | `dual` tier: preserves full TLA+ & Lean 4 workflow, adds `swarm` vs embedded `mktemp -d` routing, drops `disable-model-invocation`. |
 | `skills/statechart/references/render.md` | `verbatim` | `skills/statechart/references/render.md` | Exact Pele `1.9.0` light/dark CSS for TLA+ `stateDiagram-v2` and Lean 4 `flowchart TD` (tested by `render.test.ts` & `lean-render.test.ts`). |
 | `skills/statechart/scripts/package.json` | `adapted` | `skills/statechart/scripts/package.json` | Only change vs upstream: `"name": "@pstack/statechart"` (instead of `@cursor-skill/statechart`). |
@@ -163,7 +166,7 @@ Every adapted or new downstream file must satisfy all invariants checked by [`sc
    - `swarm` tier: links `swarm-contract.md` and executes via `swarm` workers.
    - `dual` tier: links `swarm-contract.md` for broad App/CLI multi-agent work AND specifies inline execution without spawning a nested `swarm` when invoked in `/boost`, `/teamwork`, an IDE extension, an active worker, or a single-file/single-model task.
    - `inline` tier: contains the exact sentence `Never spawn swarm workers, write files, or edit the repository.` and never calls `swarm{action:`.
-6. **Layout & Links:** No legacy paths (`.antigravity-plugin`, `.cursor-plugin`, `.cursor`, `hooks.json`, `hooks`, `roles`, `agents`, `automations`, `docs`, `skills/verify-gen`, `skills/pstack`, `skills/poteto-mode/references/principles.md`); `scripts/` inside `skills/` is permitted ONLY at `skills/statechart/scripts`; executable bits preserved on `skills/statechart/scripts/statechart` and `scripts/check-conformance.mjs`; zero broken relative Markdown links.
+6. **Layout & Links:** No legacy paths (`.antigravity-plugin`, `.cursor-plugin`, `.cursor`, `hooks.json`, `hooks`, `roles`, `agents`, `automations`, `docs`, `skills/verify-gen`, `skills/pstack`, `skills/poteto-mode/references/principles.md`); `scripts/` inside `skills/` is permitted ONLY at `skills/statechart/scripts` and `skills/show-me-your-work/scripts`; executable bits preserved on `skills/statechart/scripts/statechart`, `skills/show-me-your-work/scripts/log.sh`, and `scripts/check-conformance.mjs`; zero broken relative Markdown links.
 
 ### Cursor -> AGY Substitution Table
 
@@ -232,8 +235,8 @@ Classify every changed or added upstream file under `pstack/` in order:
      - `skills/how/`, `skills/why/`, `skills/teach/` -> `skills/understand/SKILL.md`.
      - `skills/no-comments/`, `skills/unslop/`, `skills/technical-writing/`, `agents/comment-sicko.md`, `skills/benchmark-checklist/`, `skills/correct/`, `skills/tdd/` -> `rules/AGENTS.md` / `skills/poteto-mode/SKILL.md`.
 2. **New upstream path not yet in `upstreamUnits`:**
-   - **Escalation Trigger (STOP & escalate):** Only stop if the upstream artifact introduces a genuinely new Antigravity plugin component type (`hooks.json`, `mcp_config.json`, `agents/*.md`, sidecar), adds runtime scripts outside `skills/statechart/scripts/`, or conflicts with built-in `native_swarm` invariants.
-   - **If under `docs/`, `automations/`, `agents/`, `skills/poteto-help/`, or Cursor-specific config (`setup-pstack`, `recall`, `reflect`, `make-bot-ui`, `ketchup*`, `automate-me`, `sharpen`, `in-your-own-words`, `show-me-your-work`):** classify `dropped` (or `superseded`).
+   - **Escalation Trigger (STOP & escalate):** Only stop if the upstream artifact introduces a genuinely new Antigravity plugin component type (`hooks.json`, `mcp_config.json`, `agents/*.md`, sidecar), adds runtime scripts outside `skills/statechart/scripts/` or `skills/show-me-your-work/scripts/`, or conflicts with built-in `native_swarm` invariants.
+   - **If under `docs/`, `automations/`, `agents/`, `skills/poteto-help/`, or Cursor-specific config (`setup-pstack`, `recall`, `reflect`, `make-bot-ui`, `ketchup*`, `automate-me`, `in-your-own-words`):** classify `dropped` (or `superseded`).
    - **If a new `skills/principle-*`:** classify `folded` -> `rules/AGENTS.md`.
    - **If a new `references/<file>.md` (or directory) inside an existing non-`statechart` adapted skill (`skills/<adapted-skill>/references/...`):** classify `adapted` if it contains Cursor, principle, tool, or model references (apply Section 3 Substitution Table), or `verbatim` if it is a pure domain reference, and register the new unit in Section 2.1 + Section 6.
    - **If a new standalone user-invocable engineering skill (`skills/<name>/SKILL.md`):** classify `adapted` and assign its tier:
@@ -326,9 +329,11 @@ Classify every changed or added upstream file under `pstack/` in order:
     "skills/poteto-mode/references/principles.md"
   ],
   "allowedSkillScriptsDirs": [
+    "skills/show-me-your-work/scripts",
     "skills/statechart/scripts"
   ],
   "executableFiles": [
+    "skills/show-me-your-work/scripts/log.sh",
     "skills/statechart/scripts/statechart",
     "scripts/check-conformance.mjs"
   ],
@@ -343,6 +348,8 @@ Classify every changed or added upstream file under `pstack/` in order:
     "no-prose": { "tier": "dual" },
     "poteto-mode": { "tier": "swarm" },
     "reframe": { "tier": "inline" },
+    "sharpen": { "tier": "inline" },
+    "show-me-your-work": { "tier": "dual" },
     "statechart": { "tier": "dual" },
     "typescript-best-practices": { "tier": "dual" },
     "understand": { "tier": "swarm" }
@@ -416,8 +423,10 @@ Classify every changed or added upstream file under `pstack/` in order:
     "skills/reflect/SKILL.md": { "disposition": "dropped", "target": null },
     "skills/reframe/SKILL.md": { "disposition": "adapted", "target": "skills/reframe/SKILL.md" },
     "skills/setup-pstack/SKILL.md": { "disposition": "dropped", "target": null },
-    "skills/sharpen/SKILL.md": { "disposition": "dropped", "target": null },
-    "skills/show-me-your-work/": { "disposition": "dropped", "target": null },
+    "skills/sharpen/SKILL.md": { "disposition": "adapted", "target": "skills/sharpen/SKILL.md" },
+    "skills/show-me-your-work/SKILL.md": { "disposition": "adapted", "target": "skills/show-me-your-work/SKILL.md" },
+    "skills/show-me-your-work/references/decision-log-template.tsv": { "disposition": "verbatim", "target": "skills/show-me-your-work/references/decision-log-template.tsv" },
+    "skills/show-me-your-work/scripts/log.sh": { "disposition": "verbatim", "target": "skills/show-me-your-work/scripts/log.sh" },
     "skills/statechart/SKILL.md": { "disposition": "adapted", "target": "skills/statechart/SKILL.md" },
     "skills/statechart/references/render.md": { "disposition": "verbatim", "target": "skills/statechart/references/render.md" },
     "skills/statechart/scripts/package.json": { "disposition": "adapted", "target": "skills/statechart/scripts/package.json" },

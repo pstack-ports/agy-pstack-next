@@ -1,7 +1,7 @@
 {
   "name": "pstack",
   "displayName": "pstack",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Composable Pstack engineering kit and swarm-native workflows across Antigravity's /swarm, /boost, and /teamwork.",
   "author": {
     "name": "Lauren Tan"

@@ -330,6 +330,8 @@ function makeSynthUpstream(root, tmp) {
     s.replace("@pstack/statechart", "@cursor-skill/statechart"),
   );
   cpSync(path.join(root, "skills/statechart/references"), path.join(upSynth, "skills/statechart/references"), { recursive: true });
+  cpSync(path.join(root, "skills/show-me-your-work/references"), path.join(upSynth, "skills/show-me-your-work/references"), { recursive: true });
+  cpSync(path.join(root, "skills/show-me-your-work/scripts"), path.join(upSynth, "skills/show-me-your-work/scripts"), { recursive: true });
   writeFileSync(path.join(upSynth, ".gitignore"), readFileSync(path.join(root, ".gitignore")));
   writeFileSync(path.join(upSynth, "LICENSE"), readFileSync(path.join(root, "LICENSE")));
   mkdirSync(path.join(upSynth, "assets"), { recursive: true });
