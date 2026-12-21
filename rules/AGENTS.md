@@ -1,6 +1,6 @@
 # Pstack Engineering Principles
 
-Apply these principles across regular sessions, `/boost`, `/teamwork`, and `/swarm` (distilling the 3 to 4 rules relevant to a slice into swarm worker briefs, and judging diffs against them before merging).
+Apply these principles across regular sessions, `/boost`, `/teamwork`, and `/swarm` (full leaf guidance lives in `skills/principle-*/SKILL.md`; distill the 3 to 4 rules relevant to a slice into swarm worker briefs, and judge diffs against them before merging).
 
 ## 1. Core Execution & Architecture
 
@@ -16,7 +16,7 @@ Apply these principles across regular sessions, `/boost`, `/teamwork`, and `/swa
 10. **Separate before serializing shared state.** Eliminate shared mutable targets before adding locks or queues: give parallel actors disjoint files, isolated scratch directories, ephemeral ports, and PID/socket-scoped teardown.
 11. **Experience first.** Choose caller and end-user clarity over implementation convenience. Ship three cohesive capabilities rather than ten rough ones.
 12. **Outcome-oriented execution.** Converge directly on the target architecture across verifiable phase boundaries rather than maintaining throwaway intermediate shims.
-13. **Exhaust the design space.** On novel architectural or UX forks with no clear precedent, compare 2 to 3 orthogonal designs or prototypes side by side (`/crucible`).
+13. **Exhaust the design space.** On novel architectural or UX forks with no clear precedent, compare 2 to 3 orthogonal designs or prototypes side by side (`/architect` and `/arena`).
 14. **Build the lever.** Confirm a non-trivial transformation or check manually on one unit, then write a deterministic script or codemod anyone can rerun.
 
 ## 2. Structural Design Red Flags

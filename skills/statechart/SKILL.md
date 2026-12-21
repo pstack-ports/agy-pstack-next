@@ -5,7 +5,7 @@ description: >-
   shortest bug paths for TLA+, and plain-English lemma graphs, proof trees,
   gaps, failing steps, native code, and custom axioms for Lean 4. Use for
   /pstack:statechart, /statechart, or to show a bug as a path through
-  states across /poteto-mode, /crucible, /interrogate, and formal verification
+  states across /poteto-mode, /arena, /interrogate, and formal verification
   skills.
 ---
 

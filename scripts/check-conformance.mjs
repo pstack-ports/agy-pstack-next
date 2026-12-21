@@ -68,8 +68,9 @@ function buildUpstreamSkillLeakRe(manifest) {
       bannedSlashes.add(name);
     }
   }
-  const slashAlt = [...bannedSlashes].sort((a, b) => b.length - a.length).join("|");
-  const bareLegacy = "poteto-help|poteto-agent|comment-sicko|Comment Sicko|setup-pstack|principle-[a-z-]+";
+  const bareLegacy = "poteto-agent|setup-pstack|bugbot-triage|cursor-team-kit";
+  const slashBanned = [...bannedSlashes, "crucible", "understand"];
+  const slashAlt = [...new Set(slashBanned)].sort((a, b) => b.length - a.length).join("|");
   const pattern = slashAlt ? `\\/(?:${slashAlt})\\b|\\b(?:${bareLegacy})\\b` : `\\b(?:${bareLegacy})\\b`;
   return new RegExp(pattern, "g");
 }
@@ -512,6 +513,17 @@ export function runConformance({ root, upstream = null, pluginsJson = null }) {
       }
       if (/swarm\{\s*action\s*:/i.test(content)) {
         push({ code: "SKILL_TIER_CONTRACT", file: relSkill, detail: "Inline skill must not call swarm{action:...}" });
+      }
+    } else if (tier === "principle") {
+      if (!content.includes("(../../rules/AGENTS.md)")) {
+        push({
+          code: "SKILL_TIER_CONTRACT",
+          file: relSkill,
+          detail: "Principle skill must link (../../rules/AGENTS.md)",
+        });
+      }
+      if (/swarm\{\s*action\s*:/i.test(content)) {
+        push({ code: "SKILL_TIER_CONTRACT", file: relSkill, detail: "Principle skill must not call swarm{action:...}" });
       }
     } else {
       push({ code: "SKILL_INVENTORY_MISMATCH", file: relSkill, detail: `Unknown skill tier "${tier}"` });

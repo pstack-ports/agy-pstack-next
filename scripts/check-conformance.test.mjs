@@ -70,7 +70,7 @@ const faultCases = [
     name: "03: agent-transcripts/ Cursor path leak",
     code: "CURSOR_PATH_LEAK",
     inject: (root) =>
-      mutateFile(root, "skills/understand/SKILL.md", (s) => `${s}\nInspect agent-transcripts/ for runs.\n`),
+      mutateFile(root, "skills/why/SKILL.md", (s) => `${s}\nInspect agent-transcripts/ for runs.\n`),
   },
   {
     name: "04: disable-model-invocation frontmatter leak",
@@ -96,7 +96,7 @@ const faultCases = [
     name: "07: Cursor Task tool / generalPurpose leak",
     code: "CURSOR_TOOL_LEAK",
     inject: (root) =>
-      mutateFile(root, "skills/crucible/SKILL.md", (s) => `${s}\nSpawn generalPurpose via the Task tool.\n`),
+      mutateFile(root, "skills/arena/SKILL.md", (s) => `${s}\nSpawn generalPurpose via the Task tool.\n`),
   },
   {
     name: "08: @cursor-skill/ package name leak",
@@ -107,22 +107,22 @@ const faultCases = [
       ),
   },
   {
-    name: "09: upstream /poteto-help and principle-* skill leak",
+    name: "09: dropped upstream /setup-pstack and poteto-agent leak",
     code: "UPSTREAM_SKILL_LEAK",
     inject: (root) =>
-      mutateFile(root, "skills/poteto-mode/SKILL.md", (s) => `${s}\nApply principle-boundary-discipline inside /poteto-help.\n`),
+      mutateFile(root, "skills/poteto-mode/SKILL.md", (s) => `${s}\nSpawn poteto-agent after running /setup-pstack.\n`),
   },
   {
     name: "10: hardcoded model slug leak",
     code: "MODEL_SLUG_LEAK",
     inject: (root) =>
-      mutateFile(root, "skills/crucible/SKILL.md", (s) => `${s}\nDefault runner: claude-opus-5-5-xhigh-fast.\n`),
+      mutateFile(root, "skills/arena/SKILL.md", (s) => `${s}\nDefault runner: claude-opus-5-5-xhigh-fast.\n`),
   },
   {
     name: "11: swarm override & cross-vendor judge leak",
     code: "SWARM_OVERRIDE_DRIFT",
     inject: (root) =>
-      mutateFile(root, "skills/crucible/SKILL.md", (s) => `${s}\nPick a judge from another vendor via action: "models".\n`),
+      mutateFile(root, "skills/arena/SKILL.md", (s) => `${s}\nPick a judge from another vendor via action: "models".\n`),
   },
   {
     name: "12: non-swarm invoke_subagent / subagent leak",
@@ -309,8 +309,8 @@ const faultCases = [
       mutateFile(root, "PORTING.md", (s) =>
         s
           .replace(
-            "| `skills/why/SKILL.md` | `folded` | `skills/understand/SKILL.md` |",
-            "| `skills/future-dropped/SKILL.md` | `dropped` | — | Dropped |\n| `skills/why/SKILL.md` | `folded` | `skills/understand/SKILL.md` |",
+            "| `skills/why/SKILL.md` | `adapted` | `skills/why/SKILL.md` |",
+            "| `skills/future-dropped/SKILL.md` | `dropped` | — | Dropped |\n| `skills/why/SKILL.md` | `adapted` | `skills/why/SKILL.md` |",
           )
           .replace(
             '    "skills/why/SKILL.md":',
